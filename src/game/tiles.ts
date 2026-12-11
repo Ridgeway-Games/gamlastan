@@ -28,4 +28,11 @@ export const OBJECT = {
   RADIO: 14,
   BED_FOOT: 15,
   FLAT_DOOR: 16,
+  STOVE: 17,
+  COUNTER: 18,
+  SHELF: 19,
+  LANTERN: 20,
+  CAFE_TABLE: 21,
+  TABLE: 22,
+  URN: 23,
 } as const;

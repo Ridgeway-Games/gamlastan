@@ -1,15 +1,16 @@
 import ui from "../content/ui.json";
 import { playSfx } from "./audio";
-import { ACTOR_MOVE_DURATION_MS, FADE_MS, MOVE_DURATION_MS, TEXT_SPEED_CPS, TILE_SIZE, TOAST_MS } from "./config";
+import { getClue } from "./clues";
+import { ACTOR_MOVE_DURATION_MS, FADE_MS, HINT_ASSIST_MS, MOVE_DURATION_MS, TEXT_SPEED_CPS, TILE_SIZE, TOAST_MS } from "./config";
 import { meets } from "./flags";
 import { Input } from "./input";
-import { getMap, hasMap, isSolid, mapIds, propAt, triggerAt } from "./maps";
+import { getMap, hasMap, isSolid, mapIds, propAt, spotAt, triggerAt } from "./maps";
 import { getPalette, PALETTE_NAMES, type PaletteName } from "./palette";
-import { renderBlank, renderTitle, renderWorld, type ActorView } from "./render";
+import { renderBlank, renderTitle, renderWorld, type ActorView, type GlintView } from "./render";
 import { getScript } from "./scripts";
 import { clearSave, createInitialState, load, save } from "./state";
 import { paginate } from "./text";
-import type { Action, ActorDef, Direction, Effects, GameMode, GameState, ScriptDef, TriggerDef } from "./types";
+import type { Action, ActorDef, ChoiceOption, Direction, Effects, GameMode, GameState, PickDef, RunRef, ScriptDef, TriggerDef } from "./types";
 
 const DELTA: Record<Direction, [number, number]> = {
   up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0],
@@ -32,7 +33,12 @@ export interface UiSnapshot {
   wallet: number;
   objective: string;
   notes: string[];
+  /** Notebook clues, in the order found. */
+  clues: { name: string; text: string }[];
+  /** The clue list while the player is asked to pick from it. */
+  pick: { prompt: string; need: number; cursor: number; items: { name: string; text: string; chosen: boolean }[] } | null;
   toast: string | null;
+  toastKind: "objective" | "clue";
   card: string | null;
 }
 
@@ -43,6 +49,7 @@ export interface DebugInfo {
   integrity: number;
   leverage: number;
   flags: Record<string, boolean>;
+  clues: string[];
   seen: string[];
   scenes: string[];
 }
@@ -76,12 +83,16 @@ export class Engine {
   private pageIdx = 0;
   private chars = 0;
   private speaker = "";
-  private choice: { options: { label: string; run: string }[]; cursor: number } | null = null;
+  private choice: { options: ChoiceOption[]; cursor: number } | null = null;
+  private pick: { def: PickDef; cursor: number; chosen: string[] } | null = null;
+  /** Time spent in the scene since the last progress, for the vital-clue assist. */
+  private idleMs = 0;
+  private progressKey = "";
   private walk: { actor: Actor; x: number; y: number } | null = null;
   private wait = 0;
   private fade = 0;
   private fadeThen: (() => void) | null = null;
-  private toast: { text: string; ms: number } | null = null;
+  private toast: { text: string; ms: number; kind: "objective" | "clue" } | null = null;
   private paletteOverride: PaletteName | null = null;
   private listeners = new Set<(s: UiSnapshot) => void>();
   private lastSnapKey = "";
@@ -152,6 +163,8 @@ export class Engine {
     this.run = null;
     this.pages = [];
     this.choice = null;
+    this.pick = null;
+    this.idleMs = 0;
     this.walk = null;
     this.wait = 0;
     this.move = null;
@@ -190,6 +203,7 @@ export class Engine {
     this.run = null;
     this.pages = [];
     this.choice = null;
+    this.pick = null;
     this.walk = null;
     this.toast = null;
     this.fade = 0;
@@ -203,7 +217,7 @@ export class Engine {
     const s = this.state;
     return {
       mapId: s.mapId, wallet: s.wallet, integrity: s.integrity, leverage: s.leverage,
-      flags: { ...s.flags }, seen: [...s.seen], scenes: mapIds(),
+      flags: { ...s.flags }, clues: [...s.clues], seen: [...s.seen], scenes: mapIds(),
     };
   }
 
@@ -217,6 +231,11 @@ export class Engine {
       if (def.once && this.state.seen.includes(id)) return false;
       return meets(this.state, def.requires);
     });
+  }
+
+  /** A single id runs as named; a list runs its first script that applies. */
+  private pickRun(ref: RunRef): string | undefined {
+    return typeof ref === "string" ? ref : this.pickScript(ref);
   }
 
   private startScript(id: string): void {
@@ -257,12 +276,20 @@ export class Engine {
       }
       if ("do" in s) this.applyEffects(s.do);
       else if ("choice" in s) {
-        this.choice = { options: s.choice, cursor: 0 };
+        this.choice = { options: s.choice.filter((o) => meets(this.state, o.requires)), cursor: 0 };
         this.mode = "choice";
         return;
+      } else if ("pick" in s) {
+        // Nothing to pick from: the moment passes.
+        if (this.state.clues.length < (s.pick.count ?? 1)) continue;
+        this.pick = { def: s.pick, cursor: 0, chosen: [] };
+        this.mode = "pick";
+        return;
       } else if ("run" in s) {
+        const id = this.pickRun(s.run);
+        if (!id) continue;
         this.markSeen();
-        this.startScript(s.run);
+        this.startScript(id);
         return;
       } else if ("face" in s) {
         if (s.face.actor === "player") this.state.player.facing = s.face.dir;
@@ -312,10 +339,16 @@ export class Engine {
     if (e.integrity) s.integrity += e.integrity;
     if (e.leverage) s.leverage += e.leverage;
     if (e.flag) s.flags[e.flag] = true;
+    for (const f of e.flags ?? []) s.flags[f] = true;
+    if (e.clue && !s.clues.includes(e.clue)) {
+      s.clues.push(e.clue);
+      const name = getClue(e.clue)?.name;
+      if (name) this.toast = { text: name, ms: TOAST_MS, kind: "clue" };
+    }
     if (e.note && !s.notes.includes(e.note)) s.notes.push(e.note);
     if (e.objective && e.objective !== s.objective) {
       s.objective = e.objective;
-      this.toast = { text: e.objective, ms: TOAST_MS };
+      this.toast = { text: e.objective, ms: TOAST_MS, kind: "objective" };
     }
   }
 
@@ -345,7 +378,10 @@ export class Engine {
 
     if (this.mode === "title") {
       if (confirm) this.begin();
-    } else if (this.mode === "playing") this.updatePlaying(dt, actions);
+    } else if (this.mode === "playing") {
+      this.trackProgress(dt);
+      this.updatePlaying(dt, actions);
+    } else if (this.mode === "pick") this.updatePick(actions);
     else if (this.mode === "dialogue") this.updateDialogue(dt, confirm, actions.includes("cancel"));
     else if (this.mode === "choice") this.updateChoice(actions);
     else if (this.mode === "cutscene") this.updateCutscene(dt);
@@ -363,6 +399,17 @@ export class Engine {
       else if (next) this.gotoScene(next);
     }
     this.emit();
+  }
+
+  /** Counts time wandering a scene without finding, flagging or noting anything new. */
+  private trackProgress(dt: number): void {
+    const s = this.state;
+    const key = [s.mapId, s.seen.length, s.clues.length, s.notes.length, Object.values(s.flags).filter(Boolean).length].join("|");
+    if (key === this.progressKey) this.idleMs += dt;
+    else {
+      this.progressKey = key;
+      this.idleMs = 0;
+    }
   }
 
   private blocked(x: number, y: number): boolean {
@@ -420,20 +467,24 @@ export class Engine {
     const map = this.map;
     const [dx, dy] = DELTA[p.facing];
     const tx = p.x + dx, ty = p.y + dy;
-    const actor = this.actors.find((a) => a.visible && a.x === tx && a.y === ty);
-    let ids: string[] = [];
-    if (actor) ids = actor.def.scripts;
+    const spot = spotAt(map, tx, ty);
+    const actor = this.actors.find((a) => a.visible && (a.x === tx && a.y === ty || a.def.id === spot?.talkTo));
+    let id: string | undefined;
+    if (actor) id = this.pickScript(actor.def.scripts);
     else {
       const prop = propAt(map, tx, ty, this.state);
-      if (prop) ids = prop.scripts;
+      if (prop) id = this.pickScript(prop.scripts);
       else {
-        const object = map.objects[ty]?.[tx] ?? 0;
-        const ground = map.ground[ty]?.[tx] ?? -1;
-        const id = (object ? map.examine.objects[String(object)] : undefined) ?? map.examine.ground[String(ground)];
-        if (id) ids = [id];
+        // A hiding spot first; the tile's own line once it has nothing left to give.
+        id = this.pickScript(spot?.scripts ?? []);
+        if (!id) {
+          const object = map.objects[ty]?.[tx] ?? 0;
+          const ground = map.ground[ty]?.[tx] ?? -1;
+          const tile = (object ? map.examine.objects[String(object)] : undefined) ?? map.examine.ground[String(ground)];
+          if (tile) id = this.pickScript([tile]);
+        }
       }
     }
-    const id = this.pickScript(ids);
     if (!id) return;
     if (actor) actor.facing = OPPOSITE[p.facing];
     playSfx("talk");
@@ -473,8 +524,46 @@ export class Engine {
     const picked = c.options[c.cursor];
     this.choice = null;
     this.markSeen();
-    if (picked) this.startScript(picked.run);
+    const id = picked ? this.pickRun(picked.run) : undefined;
+    if (id) this.startScript(id);
     else this.step();
+  }
+
+  /** A toggles a clue; the pick resolves once enough are chosen. B takes one back, or walks away. */
+  private updatePick(actions: Action[]): void {
+    const k = this.pick;
+    const items = this.state.clues;
+    if (!k || !items.length) {
+      this.pick = null;
+      this.step();
+      return;
+    }
+    const n = items.length;
+    for (const a of actions) {
+      if (a === "up" || a === "left") k.cursor = (k.cursor + n - 1) % n;
+      else if (a === "down" || a === "right") k.cursor = (k.cursor + 1) % n;
+    }
+    if (actions.includes("cancel")) {
+      if (k.chosen.length) k.chosen.pop();
+      else {
+        // Nothing shown: the question stays open for another time.
+        this.pick = null;
+        this.run = null;
+        this.mode = "playing";
+      }
+      return;
+    }
+    if (!actions.includes("confirm")) return;
+    const id = items[k.cursor];
+    if (!id) return;
+    if (k.chosen.includes(id)) k.chosen = k.chosen.filter((c) => c !== id);
+    else k.chosen.push(id);
+    if (k.chosen.length < (k.def.count ?? 1)) return;
+    const chosen = k.chosen;
+    const answer = k.def.answers.find((a) => a.clues.length === chosen.length && a.clues.every((c) => chosen.includes(c)));
+    this.pick = null;
+    this.markSeen();
+    this.startScript((answer ? this.pickRun(answer.run) : undefined) ?? k.def.wrong);
   }
 
   private updateCutscene(dt: number): void {
@@ -527,13 +616,27 @@ export class Engine {
       speaker: this.speaker,
       text: page.slice(0, chars),
       textDone: chars >= page.length,
-      hasMore: this.pageIdx < this.pages.length - 1 || (next !== undefined && ("say" in next || "choice" in next)),
+      hasMore: this.pageIdx < this.pages.length - 1 || (next !== undefined && ("say" in next || "choice" in next || "pick" in next)),
       choices: this.choice?.options.map((o) => o.label) ?? [],
       choiceCursor: this.choice?.cursor ?? 0,
       wallet: s.wallet,
       objective: s.objective,
       notes: [...s.notes],
+      clues: s.clues.flatMap((id) => {
+        const c = getClue(id);
+        return c ? [{ name: c.name, text: c.text }] : [];
+      }),
+      pick: this.pick && {
+        prompt: this.pick.def.prompt,
+        need: this.pick.def.count ?? 1,
+        cursor: this.pick.cursor,
+        items: s.clues.map((id) => {
+          const c = getClue(id);
+          return { name: c?.name ?? id, text: c?.text ?? "", chosen: this.pick?.chosen.includes(id) ?? false };
+        }),
+      },
       toast: this.toast?.text ?? null,
+      toastKind: this.toast?.kind ?? "objective",
       card: s.card,
     };
   }
@@ -579,7 +682,18 @@ export class Engine {
     });
     const visibleProps = this.map.props.filter((prop) => meets(this.state, prop.requires)).map((prop) => prop.id);
     const clues = this.map.props.filter((prop) => visibleProps.includes(prop.id) && prop.clue && meets(this.state, prop.clue)).map((prop) => prop.id);
-    renderWorld(ctx, { map: this.map, pal, camPx: px, camPy: py, actors, visibleProps, clues, time, fade: this.fade });
+    // Optional finds glint only where the map still gives hints; vital ones always, harder when the player is stuck.
+    const stuck = this.idleMs >= HINT_ASSIST_MS;
+    const glints: GlintView[] = [];
+    for (const spot of this.map.spots ?? []) {
+      const vital = spot.clue !== undefined && meets(this.state, spot.clue);
+      const optional = this.map.hints === true && spot.hint !== undefined && meets(this.state, spot.hint);
+      if (vital || optional) glints.push({ x: spot.x, y: spot.y, w: spot.w ?? 1, mark: true, strong: vital && stuck });
+    }
+    if (stuck)
+      for (const prop of this.map.props)
+        if (clues.includes(prop.id)) glints.push({ x: prop.x, y: prop.y, w: prop.w ?? 1, mark: false, strong: true });
+    renderWorld(ctx, { map: this.map, pal, camPx: px, camPy: py, actors, visibleProps, clues, glints, time, fade: this.fade });
   }
 
   /** Starts the animation loop; returns a stop function. */

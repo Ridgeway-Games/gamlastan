@@ -29,6 +29,8 @@ export function DebugPanel({ engine }: { engine: Engine }) {
           </div>
         ))}
       </dl>
+      <h2>{labels.clues}</h2>
+      <p style={{ margin: "0 0 8px" }}>{info.clues.join(", ") || "-"}</p>
       <h2>{labels.seen}</h2>
       <p style={{ margin: "0 0 8px" }}>{info.seen.join(", ") || "-"}</p>
       <h2>{labels.jump}</h2>

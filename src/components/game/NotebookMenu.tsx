@@ -29,6 +29,7 @@ export interface Notebook {
   objective: string;
   wallet: number;
   notes: string[];
+  clues: { name: string; text: string }[];
 }
 
 interface NotebookMenuProps {
@@ -213,6 +214,10 @@ export function NotebookMenu({ notebook, onClose, engine, frame, onPreview, onAp
             <p>{notebook.objective || copy.noObjective}</p>
             <h2>{copy.walletLabel}</h2>
             <p>{copy.wallet.replace("{n}", String(notebook.wallet))}</p>
+            <h2>{copy.clues}</h2>
+            {notebook.clues.length
+              ? notebook.clues.map((clue) => <p key={clue.name}><strong className="notebook-clue">{clue.name}</strong>{clue.text}</p>)
+              : <p>{copy.noClues}</p>}
             <h2>{copy.notes}</h2>
             {notebook.notes.length ? notebook.notes.map((note) => <p key={note}>{note}</p>) : <p>{copy.noNotes}</p>}
           </div>

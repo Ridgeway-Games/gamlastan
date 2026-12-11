@@ -240,6 +240,18 @@ html, body {
 .choice-box p { display: flex; white-space: normal; }
 .choice-box p + p { margin-top: 4px; }
 .choice-cursor { flex: 0 0 9px; animation: game-blink 1.1s steps(1) infinite; }
+.pick-screen {
+  position: absolute; inset: 2px; box-sizing: border-box; padding: 5px; display: flex; flex-direction: column; gap: 4px;
+  background: var(--pal-paper); color: var(--pal-ink); border: 1px solid var(--pal-ink); outline: 1px solid var(--pal-paper);
+  font-size: 6px; line-height: 10px;
+}
+.pick-screen p { margin: 0; }
+.pick-prompt { padding-bottom: 3px; border-bottom: 1px solid var(--pal-stone); }
+.pick-list { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.pick-list p { display: flex; white-space: nowrap; }
+.pick-list p[data-chosen="true"] { background: var(--pal-ink); color: var(--pal-paper); }
+.pick-text { min-height: 40px; padding-top: 3px; border-top: 1px solid var(--pal-stone); color: var(--pal-shadow); }
+.pick-hint { font-size: 5px; line-height: 6px; color: var(--pal-stone); }
 .dialogue-arrow {
   position: absolute; right: 6px; bottom: 4px; width: 0; height: 0;
   border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 3px solid var(--pal-ink);
@@ -315,6 +327,7 @@ html, body {
 .frame-options { gap: 10px; }
 .notebook-page h2 { margin: 0 0 8px; font-size: 8px; line-height: 1.7; color: var(--pal-stone); }
 .notebook-page p { margin: 0 0 16px; font-size: 9px; line-height: 2; overflow-wrap: anywhere; }
+.notebook-clue { display: block; font-weight: normal; color: var(--pal-earth_dark); }
 .notebook-options { flex-wrap: wrap; }
 .debug-panel {
   position: fixed; top: 8px; left: 8px; z-index: 50; width: 220px; max-height: calc(100dvh - 16px); overflow-y: auto; padding: 10px;

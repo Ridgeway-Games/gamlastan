@@ -1,5 +1,5 @@
-import { meets } from "./flags";
-import type { GameState, MapDef, PropDef, TriggerDef } from "./types";
+import { meets, type ConditionState } from "./flags";
+import type { MapDef, PropDef, SpotDef, TriggerDef } from "./types";
 
 // Every JSON file in src/content/maps is registered by its "id".
 const modules = import.meta.glob<MapDef>("../content/maps/*.json", {
@@ -10,7 +10,7 @@ const modules = import.meta.glob<MapDef>("../content/maps/*.json", {
 const maps: Record<string, MapDef> = {};
 for (const m of Object.values(modules)) maps[m.id] = m;
 
-type PropState = Pick<GameState, "flags" | "wallet" | "integrity" | "leverage">;
+type PropState = ConditionState;
 
 export function hasMap(id: string): boolean {
   return id in maps;
@@ -32,6 +32,10 @@ export function propAt(map: MapDef, x: number, y: number, state: PropState): Pro
 
 export function triggerAt(map: MapDef, x: number, y: number): TriggerDef | undefined {
   return map.triggers?.find((t) => t.y === y && x >= t.x && x < t.x + (t.w ?? 1));
+}
+
+export function spotAt(map: MapDef, x: number, y: number): SpotDef | undefined {
+  return map.spots?.find((s) => s.y === y && x >= s.x && x < s.x + (s.w ?? 1));
 }
 
 /** Walls, map edges and visible props. Characters are checked by the engine. */

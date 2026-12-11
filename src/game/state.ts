@@ -16,6 +16,7 @@ export function createInitialState(): GameState {
     objective: "",
     notes: [],
     flags: Object.fromEntries(chapter.flags.map((f) => [f, false])),
+    clues: [],
     seen: [],
     card: null,
   };
@@ -47,6 +48,7 @@ const savedState = z.object({
   objective: z.string(),
   notes: z.array(z.string()),
   flags: z.record(z.string(), z.boolean()),
+  clues: z.array(z.string()).default([]),
   seen: z.array(z.string()),
   card: z.string().nullable(),
 });

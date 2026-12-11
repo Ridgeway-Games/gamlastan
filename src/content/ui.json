@@ -4,13 +4,17 @@
   "titleHint": "Press A",
   "wallet": "{n} kr",
   "newObjective": "New objective",
+  "newClue": "In the notebook",
   "select": "Select",
   "notebook": "Notebook",
   "objective": "Objective",
   "walletLabel": "Wallet",
   "notes": "Notes",
+  "clues": "Clues",
   "noObjective": "Nothing yet.",
   "noNotes": "Nothing written yet.",
+  "noClues": "Nothing found yet.",
+  "pickHint": "A choose   B back",
   "resume": "Resume",
   "back": "Back",
   "cards": {
@@ -27,6 +31,14 @@
       "lines": [
         "Lyktan comes next."
       ],
+      "prompt": "Press A to continue",
+      "next": "lyktan"
+    },
+    "lyktan_end": {
+      "title": "End of scene 3",
+      "lines": [
+        "Trångsund comes next."
+      ],
       "prompt": "Press A to start again",
       "next": "restart"
     }
@@ -40,6 +52,7 @@
     "flags": "Flags",
     "seen": "Seen",
     "jump": "Jump to scene",
-    "reset": "Reset save"
+    "reset": "Reset save",
+    "clues": "Clues"
   }
 }

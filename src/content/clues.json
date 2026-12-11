@@ -1,0 +1,30 @@
+{
+  "ledger": {
+    "name": "Wahl’s page",
+    "text": "Initials, amounts, a Friday date. One row ends in a word: Lyktan."
+  },
+  "wallet_gone": {
+    "name": "Missing wallet",
+    "text": "Wahl’s wallet was gone before Berg got to him."
+  },
+  "matchbook": {
+    "name": "Matchbook",
+    "text": "Källaren Lyktan, Västerlånggatan. Dry inside. Dropped tonight."
+  },
+  "handbill": {
+    "name": "Handbill",
+    "text": "A dance at Mosebacke. The rain has taken the date."
+  },
+  "wahl_lyktan": {
+    "name": "Wahl at Lyktan",
+    "text": "The page and the matches agree. Wahl was at Lyktan the night he died."
+  },
+  "staged": {
+    "name": "No robbery",
+    "text": "The wallet was for show. They came for the page and didn’t find it."
+  },
+  "wahl_fridays": {
+    "name": "Fridays",
+    "text": "Wahl came to Lyktan every Friday. Back table. Never paid for a drink."
+  }
+}

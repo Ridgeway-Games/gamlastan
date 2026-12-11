@@ -22,7 +22,7 @@
     [5,5,5,5,5,5,5,5,5,5]
   ],
   "objects": [
-    [10,10,11,11,10,10,0,10,16,10],
+    [10,10,11,11,17,10,0,10,16,10],
     [10,14,0,0,0,0,0,0,0,10],
     [10,0,0,0,0,0,0,0,0,10],
     [10,12,0,0,0,0,0,0,13,10],
@@ -50,8 +50,13 @@
       "x": 6,
       "y": 0,
       "sprite": "telephone",
-      "scripts": ["flat_phone"],
-      "clue": ["keptLedger", "!phoneAnswered"]
+      "scripts": [
+        "flat_phone"
+      ],
+      "clue": [
+        "keptLedger",
+        "!phoneAnswered"
+      ]
     },
     {
       "id": "table",
@@ -59,17 +64,31 @@
       "y": 3,
       "w": 2,
       "sprite": "table",
-      "scripts": ["flat_rent", "flat_page_kept", "flat_page_bribe"],
-      "clue": ["!pageRead"]
+      "scripts": [
+        "flat_rent",
+        "flat_page_kept",
+        "flat_page_bribe"
+      ],
+      "clue": [
+        "!pageRead"
+      ]
     },
     {
       "id": "envelope",
       "x": 8,
       "y": 1,
       "sprite": "envelope",
-      "requires": ["envelopePaid", "!envelopeRead"],
-      "scripts": ["flat_envelope"],
-      "clue": ["envelopePaid", "!envelopeRead"]
+      "requires": [
+        "envelopePaid",
+        "!envelopeRead"
+      ],
+      "scripts": [
+        "flat_envelope"
+      ],
+      "clue": [
+        "envelopePaid",
+        "!envelopeRead"
+      ]
     }
   ],
   "lights": [
@@ -91,5 +110,24 @@
     },
     "ground": {}
   },
-  "onEnter": ["flat_envelope_arrival"]
+  "onEnter": [
+    "flat_envelope_arrival"
+  ],
+  "spots": [
+    {
+      "x": 4,
+      "y": 0,
+      "scripts": [
+        "flat_coffee"
+      ]
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "scripts": [
+        "flat_door",
+        "flat_leave"
+      ]
+    }
+  ]
 }

@@ -202,5 +202,38 @@
       "w": 2,
       "talkTo": "coat"
     }
+  ],
+  "hints": true,
+  "spots": [
+    {
+      "x": 6,
+      "y": 16,
+      "scripts": [
+        "alley_matchbook"
+      ],
+      "hint": [
+        "!clue:matchbook"
+      ]
+    },
+    {
+      "x": 1,
+      "y": 12,
+      "scripts": [
+        "alley_tin"
+      ],
+      "hint": [
+        "!tookCrateCash"
+      ]
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "scripts": [
+        "alley_handbill"
+      ],
+      "hint": [
+        "!clue:handbill"
+      ]
+    }
   ]
 }

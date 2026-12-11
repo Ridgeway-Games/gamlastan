@@ -82,6 +82,9 @@ describe("Scene 2: Ek’s flat", () => {
     expect(e.state.flags["pageRead"]).toBe(true);
     expect(e.state.objective).toBe("Find A.L. at Lyktan");
     expect(e.state.wallet).toBe(340);
+    expect(e.state.card).toBeNull();
+    face(e, 8, 1, "up");
+    tick(e, 1500);
     expect(e.state.card).toBe("flat_end");
   });
 
@@ -104,6 +107,9 @@ describe("Scene 2: Ek’s flat", () => {
     tick(e, 1500);
     expect(e.state.objective).toBe("Visit Lyktan. Then Köpmantorget at noon");
     expect(e.state.wallet).toBe(2340);
+    expect(e.state.card).toBeNull();
+    face(e, 8, 1, "up");
+    tick(e, 1500);
     expect(e.state.card).toBe("flat_end");
   });
 
@@ -149,6 +155,7 @@ describe("Scene 2: Ek’s flat", () => {
     talk(e);
     face(e, 4, 4, "up");
     talk(e);
+    face(e, 8, 1, "up");
     tick(e, 1500);
     const again = start();
     expect(again.mode).toBe("card");

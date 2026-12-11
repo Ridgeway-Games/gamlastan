@@ -13,6 +13,12 @@
     "phoneAnswered",
     "envelopePaid",
     "envelopeRead",
-    "pageRead"
+    "pageRead",
+    "tookCrateCash",
+    "tookTip",
+    "astridTalked",
+    "astridRefused",
+    "astridAdmitted",
+    "astridShut"
   ]
 }

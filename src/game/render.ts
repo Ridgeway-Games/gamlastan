@@ -163,6 +163,75 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
     rect(ctx, pal, "ink", px + 4, py + 2, 7, 1);
     return;
   }
+  if (id === OBJECT.STOVE) {
+    drawPlaster(ctx, pal, px, py);
+    rect(ctx, pal, "ink", px + 1, py + 6, 14, 10);
+    rect(ctx, pal, "stone", px + 2, py + 7, 12, 8);
+    rect(ctx, pal, "ink", px + 5, py + 10, 6, 4);
+    rect(ctx, pal, "clay", px + 6, py + 11, 4, 2);
+    // The coffee pot.
+    rect(ctx, pal, "ink", px + 5, py + 1, 7, 6);
+    rect(ctx, pal, "water", px + 6, py + 2, 5, 4);
+    rect(ctx, pal, "ink", px + 12, py + 3, 2, 1);
+    rect(ctx, pal, "chalk", px + 7, py + 3, 1, 2);
+    return;
+  }
+  if (id === OBJECT.SHELF) {
+    drawPlaster(ctx, pal, px, py);
+    for (const [y, roles] of [[2, ["water_dark", "grass_mid", "clay", "water"]], [9, ["clay", "water_dark", "chalk", "grass_mid"]]] as const) {
+      roles.forEach((role, i) => {
+        rect(ctx, pal, role, px + 1 + i * 4, py + y + 1, 2, 4);
+        rect(ctx, pal, role, px + 1 + i * 4, py + y, 1, 1);
+      });
+      rect(ctx, pal, "ink", px, py + y + 5, T, 1);
+    }
+    return;
+  }
+  if (id === OBJECT.LANTERN) {
+    drawPlaster(ctx, pal, px, py);
+    rect(ctx, pal, "ink", px + 7, py, 2, 3);
+    rect(ctx, pal, "ink", px + 4, py + 3, 8, 10);
+    rect(ctx, pal, "field", px + 5, py + 4, 6, 8);
+    rect(ctx, pal, "paper", px + 7, py + 6, 2, 4);
+    rect(ctx, pal, "ink", px + 5, py + 8, 6, 1);
+    return;
+  }
+  if (id === OBJECT.COUNTER || id === OBJECT.URN) {
+    rect(ctx, pal, "earth_dark", px, py + 2, T, 14);
+    rect(ctx, pal, "earth_mid", px, py + 2, T, 5);
+    rect(ctx, pal, "clay", px, py + 3, T, 1);
+    rect(ctx, pal, "ink", px, py + 7, T, 1);
+    rect(ctx, pal, "ink", px, py + 15, T, 1);
+    rect(ctx, pal, "ink", px + 7, py + 8, 1, 7);
+    if (id === OBJECT.URN) {
+      rect(ctx, pal, "ink", px + 3, py - 3, 8, 9);
+      rect(ctx, pal, "stone", px + 4, py - 2, 6, 7);
+      rect(ctx, pal, "chalk", px + 5, py - 1, 1, 5);
+      rect(ctx, pal, "ink", px + 11, py + 2, 1, 1);
+      rect(ctx, pal, "paper", px + 12, py + 3, 3, 3);
+      rect(ctx, pal, "ink", px + 13, py + 3, 1, 1);
+    }
+    return;
+  }
+  if (id === OBJECT.CAFE_TABLE || id === OBJECT.TABLE) {
+    rect(ctx, pal, "ink", px + 1, py + 8, 14, 6);
+    rect(ctx, pal, "earth_mid", px + 2, py + 7, 12, 5);
+    rect(ctx, pal, "clay", px + 3, py + 8, 10, 1);
+    rect(ctx, pal, "earth_dark", px + 3, py + 13, 2, 3);
+    rect(ctx, pal, "earth_dark", px + 11, py + 13, 2, 3);
+    if (id === OBJECT.CAFE_TABLE) {
+      // A chair, upside down on the table.
+      rect(ctx, pal, "earth_dark", px + 4, py + 5, 8, 2);
+      rect(ctx, pal, "earth_dark", px + 4, py + 1, 1, 4);
+      rect(ctx, pal, "earth_dark", px + 11, py + 1, 1, 4);
+      rect(ctx, pal, "ink", px + 4, py, 8, 1);
+    } else {
+      rect(ctx, pal, "grass_dark", px + 5, py + 2, 2, 6);
+      rect(ctx, pal, "grass_dark", px + 5, py + 1, 1, 1);
+      rect(ctx, pal, "chalk", px + 9, py + 5, 2, 3);
+    }
+    return;
+  }
   if (id === OBJECT.FLAT_DOOR) {
     drawPlaster(ctx, pal, px, py);
     rect(ctx, pal, "ink", px + 1, py, 14, T);
@@ -343,7 +412,7 @@ function drawGlow(ctx: Ctx, pal: Palette, map: MapDef, camX: number, camY: numbe
         const level = 1 - Math.hypot(wx - cx, wy - cy) / r;
         if (level <= 0 || level * GLOW_COVERAGE <= dither(wx, wy)) continue;
         const object = map.objects[Math.floor(wy / T)]?.[Math.floor(wx / T)] ?? 0;
-        if (object === OBJECT.ROOF || object === OBJECT.WINDOW || object === OBJECT.FLAT_WINDOW || object === OBJECT.LAMP) continue;
+        if (object === OBJECT.ROOF || object === OBJECT.WINDOW || object === OBJECT.FLAT_WINDOW || object === OBJECT.LAMP || object === OBJECT.LANTERN || object === OBJECT.STOVE) continue;
         const role = light.tone === "cool"
           ? level > 0.8 ? "chalk" : level > 0.42 ? "sky" : "stone"
           : level > 0.8 ? "field" : level > 0.42 ? "clay" : "earth_mid";
@@ -381,6 +450,28 @@ export interface ActorView {
   stepping: boolean;
 }
 
+/** An amber glint over a tile region. */
+export interface GlintView {
+  x: number;
+  y: number;
+  w: number;
+  /** Draw the small blinking mark (props draw their own). */
+  mark: boolean;
+  /** Bracket the region: the player has been stuck a while. */
+  strong: boolean;
+}
+
+function drawGlint(ctx: Ctx, pal: Palette, g: GlintView, camX: number, camY: number, t: number) {
+  const px = g.x * T - camX, py = g.y * T - camY, w = g.w * T;
+  if (g.mark && Math.floor(t / 450) % 2 === 0) rect(ctx, pal, "accent", px + w / 2 - 1, py + 7, 2, 2);
+  if (!g.strong || Math.floor(t / 300) % 2) return;
+  for (const [cx, sx] of [[px, 1], [px + w - 1, -1]] as const)
+    for (const [cy, sy] of [[py, 1], [py + T - 1, -1]] as const) {
+      rect(ctx, pal, "accent", Math.min(cx, cx + sx * 2), cy, 3, 1);
+      rect(ctx, pal, "accent", cx, Math.min(cy, cy + sy * 2), 1, 3);
+    }
+}
+
 export interface RenderView {
   map: MapDef;
   pal: Palette;
@@ -392,6 +483,7 @@ export interface RenderView {
   visibleProps: string[];
   /** Ids of props currently showing a clue glint. */
   clues: string[];
+  glints: GlintView[];
   time: number;
   fade: number;
 }
@@ -423,6 +515,7 @@ export function renderWorld(ctx: Ctx, v: RenderView) {
     else if (p.sprite === "telephone") drawTelephone(ctx, pal, px, py, clue, v.time);
     else if (p.sprite === "envelope") drawEnvelope(ctx, pal, px, py, clue, v.time);
   }
+  for (const g of v.glints) drawGlint(ctx, pal, g, camX, camY, v.time);
   for (const a of [...v.actors].sort((a, b) => a.py - b.py))
     drawCharacter(ctx, pal, a.px - camX, a.py - camY, a.facing, a.sprite, a.stepping);
   if (map.rain) drawRain(ctx, pal, v.time);

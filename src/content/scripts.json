@@ -34,6 +34,11 @@
       {
         "say": "Nobody ever does.",
         "who": "EK"
+      },
+      {
+        "do": {
+          "clue": "wallet_gone"
+        }
       }
     ]
   },
@@ -86,7 +91,8 @@
         "do": {
           "flag": "hasLedger",
           "objective": "Find out what the page means",
-          "note": "Found a page in Nils Wahl’s jacket."
+          "note": "Found a page in Nils Wahl’s jacket.",
+          "clue": "ledger"
         }
       }
     ]
@@ -314,7 +320,10 @@
   },
   "flat_envelope_arrival": {
     "once": true,
-    "requires": ["tookBribe", "!envelopePaid"],
+    "requires": [
+      "tookBribe",
+      "!envelopePaid"
+    ],
     "steps": [
       {
         "say": "A scrape at the door. An envelope on the mat."
@@ -333,7 +342,10 @@
   },
   "flat_phone": {
     "once": true,
-    "requires": ["keptLedger", "!phoneAnswered"],
+    "requires": [
+      "keptLedger",
+      "!phoneAnswered"
+    ],
     "steps": [
       {
         "say": "It’s me. Don’t bring that page to the station.",
@@ -364,7 +376,11 @@
   },
   "flat_envelope": {
     "once": true,
-    "requires": ["tookBribe", "envelopePaid", "!envelopeRead"],
+    "requires": [
+      "tookBribe",
+      "envelopePaid",
+      "!envelopeRead"
+    ],
     "steps": [
       {
         "say": "Visit Lyktan on Västerlånggatan first.",
@@ -399,7 +415,11 @@
   },
   "flat_page_kept": {
     "once": true,
-    "requires": ["keptLedger", "phoneAnswered", "!pageRead"],
+    "requires": [
+      "keptLedger",
+      "phoneAnswered",
+      "!pageRead"
+    ],
     "steps": [
       {
         "say": "Three sets of initials. N.W. A.L. C.D.",
@@ -414,15 +434,16 @@
           "flag": "pageRead",
           "objective": "Find A.L. at Lyktan"
         }
-      },
-      {
-        "card": "flat_end"
       }
     ]
   },
   "flat_page_bribe": {
     "once": true,
-    "requires": ["tookBribe", "envelopeRead", "!pageRead"],
+    "requires": [
+      "tookBribe",
+      "envelopeRead",
+      "!pageRead"
+    ],
     "steps": [
       {
         "say": "A.L. Lyktan. The note says she talks too much.",
@@ -433,14 +454,13 @@
           "flag": "pageRead",
           "objective": "Visit Lyktan. Then Köpmantorget at noon"
         }
-      },
-      {
-        "card": "flat_end"
       }
     ]
   },
   "flat_door": {
-    "requires": ["!pageRead"],
+    "requires": [
+      "!pageRead"
+    ],
     "steps": [
       {
         "say": "Not yet. The page first.",
@@ -473,6 +493,762 @@
     "steps": [
       {
         "say": "Static, then a faint cello. Switched off."
+      }
+    ]
+  },
+  "alley_matchbook": {
+    "once": true,
+    "steps": [
+      {
+        "say": "Something pale in the drain grate."
+      },
+      {
+        "say": "A matchbook. Källaren Lyktan, Västerlånggatan."
+      },
+      {
+        "say": "Dry inside. It hasn’t been here long."
+      },
+      {
+        "do": {
+          "clue": "matchbook"
+        }
+      }
+    ]
+  },
+  "alley_handbill": {
+    "once": true,
+    "steps": [
+      {
+        "say": "A handbill for a dance at Mosebacke. The rain has taken the date."
+      },
+      {
+        "do": {
+          "clue": "handbill"
+        }
+      }
+    ]
+  },
+  "alley_tin": {
+    "requires": [
+      "!tookCrateCash"
+    ],
+    "steps": [
+      {
+        "say": "A tobacco tin wedged behind the crates. Fifteen kronor in coins."
+      },
+      {
+        "choice": [
+          {
+            "label": "Pocket it.",
+            "run": "alley_tin_take"
+          },
+          {
+            "label": "Leave it.",
+            "run": "alley_tin_leave"
+          }
+        ]
+      }
+    ]
+  },
+  "alley_tin_take": {
+    "steps": [
+      {
+        "do": {
+          "wallet": 15,
+          "integrity": -1,
+          "flag": "tookCrateCash"
+        }
+      },
+      {
+        "say": "Nobody’s counting.",
+        "who": "EK"
+      }
+    ]
+  },
+  "alley_tin_leave": {
+    "steps": [
+      {
+        "say": "Somebody’s saving for something.",
+        "who": "EK"
+      }
+    ]
+  },
+  "flat_coffee": {
+    "steps": [
+      {
+        "say": "The pot on the stove. Yesterday’s coffee, boiled again."
+      },
+      {
+        "say": "Black. It’ll do.",
+        "who": "EK"
+      },
+      {
+        "run": [
+          "think"
+        ]
+      }
+    ]
+  },
+  "think": {
+    "requires": [
+      "clues>=2"
+    ],
+    "steps": [
+      {
+        "say": "The cup helps. Lay it out."
+      },
+      {
+        "pick": {
+          "prompt": "Which two fit together?",
+          "count": 2,
+          "answers": [
+            {
+              "clues": [
+                "ledger",
+                "matchbook"
+              ],
+              "run": [
+                "think_wahl",
+                "think_known"
+              ]
+            },
+            {
+              "clues": [
+                "ledger",
+                "wallet_gone"
+              ],
+              "run": [
+                "think_staged",
+                "think_known"
+              ]
+            }
+          ],
+          "wrong": "think_wrong"
+        }
+      }
+    ]
+  },
+  "think_wahl": {
+    "requires": [
+      "!clue:wahl_lyktan"
+    ],
+    "steps": [
+      {
+        "say": "Lyktan on the page. Lyktan on the matches.",
+        "who": "EK"
+      },
+      {
+        "say": "Wahl was there the night he died.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "clue": "wahl_lyktan"
+        }
+      }
+    ]
+  },
+  "think_staged": {
+    "requires": [
+      "!clue:staged"
+    ],
+    "steps": [
+      {
+        "say": "A dealer takes the wallet and runs.",
+        "who": "EK"
+      },
+      {
+        "say": "This one searched him first. The wallet was for show.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "clue": "staged"
+        }
+      }
+    ]
+  },
+  "think_known": {
+    "steps": [
+      {
+        "say": "Old ground.",
+        "who": "EK"
+      }
+    ]
+  },
+  "think_wrong": {
+    "steps": [
+      {
+        "say": "No. That’s just the coffee talking.",
+        "who": "EK"
+      }
+    ]
+  },
+  "flat_leave": {
+    "requires": [
+      "pageRead"
+    ],
+    "steps": [
+      {
+        "card": "flat_end"
+      }
+    ]
+  },
+  "lyktan_intro": {
+    "once": true,
+    "steps": [
+      {
+        "say": "Lyktan, mid-morning. Chairs still on the tables."
+      }
+    ]
+  },
+  "astrid_kept": {
+    "once": true,
+    "requires": [
+      "keptLedger",
+      "!astridTalked"
+    ],
+    "steps": [
+      {
+        "say": "We open at eleven.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Detective Ek. Nils Wahl is dead.",
+        "who": "EK"
+      },
+      {
+        "say": "I don’t know the name.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "He had a page. Your initials were on it.",
+        "who": "EK"
+      },
+      {
+        "say": "Not here. Please.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "She glances at the old drinker."
+      },
+      {
+        "choice": [
+          {
+            "label": "Come to the station.",
+            "run": "astrid_station"
+          },
+          {
+            "label": "Tell me tonight.",
+            "run": "astrid_tonight"
+          }
+        ]
+      }
+    ]
+  },
+  "astrid_station": {
+    "steps": [
+      {
+        "say": "Come to the station. Now.",
+        "who": "EK"
+      },
+      {
+        "say": "No. They watch the station.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "That’s all I’ll say, Detective.",
+        "who": "ASTRID"
+      },
+      {
+        "do": {
+          "integrity": 1,
+          "flags": [
+            "astridTalked",
+            "astridRefused"
+          ],
+          "note": "Asked her to trust the station. She doesn’t."
+        }
+      }
+    ]
+  },
+  "astrid_tonight": {
+    "steps": [
+      {
+        "say": "Tell me tonight. Somewhere quiet. I’ll keep your name out.",
+        "who": "EK"
+      },
+      {
+        "say": "Trångsund. Dusk. Come alone.",
+        "who": "ASTRID"
+      },
+      {
+        "do": {
+          "integrity": 1,
+          "flags": [
+            "astridTalked",
+            "promisedAstrid"
+          ],
+          "note": "Promised to keep her name out. Promises are cheap until they aren’t."
+        }
+      }
+    ]
+  },
+  "lyktan_bribe": {
+    "once": true,
+    "requires": [
+      "tookBribe",
+      "!astridTalked"
+    ],
+    "steps": [
+      {
+        "face": {
+          "actor": "astrid",
+          "dir": "down"
+        }
+      },
+      {
+        "say": "...Detective.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Detective. Miss Lind was just telling me how little she knows.",
+        "who": "COAT"
+      },
+      {
+        "say": "I know nothing. I swear it.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Make sure of it.",
+        "who": "COAT"
+      },
+      {
+        "choice": [
+          {
+            "label": "I’ll handle her.",
+            "run": "coat_handle"
+          },
+          {
+            "label": "She knows nothing.",
+            "run": "coat_leave"
+          }
+        ]
+      }
+    ]
+  },
+  "coat_handle": {
+    "steps": [
+      {
+        "say": "I’ll handle her.",
+        "who": "EK"
+      },
+      {
+        "say": "Good. Be thorough.",
+        "who": "COAT"
+      },
+      {
+        "say": "You heard nothing. You saw nothing. Understand?",
+        "who": "EK"
+      },
+      {
+        "say": "...I understand.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Notes slide across the table."
+      },
+      {
+        "do": {
+          "wallet": 500,
+          "integrity": -2,
+          "leverage": 2,
+          "flags": [
+            "astridTalked",
+            "threatenedAstrid"
+          ],
+          "note": "Frightened a woman for 500 kronor. The rent was already paid."
+        }
+      }
+    ]
+  },
+  "coat_leave": {
+    "steps": [
+      {
+        "say": "She knows nothing. Leave her.",
+        "who": "EK"
+      },
+      {
+        "say": "Is that a judgement, Detective, or a favour?",
+        "who": "COAT"
+      },
+      {
+        "say": "Both.",
+        "who": "EK"
+      },
+      {
+        "say": "Then you owe me one. I’ll remember.",
+        "who": "COAT"
+      },
+      {
+        "say": "Why?",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Don’t make me regret it.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "leverage": -1,
+          "flags": [
+            "astridTalked",
+            "coatWatching"
+          ],
+          "note": "Told the Coat to leave her alone. He didn’t say yes."
+        }
+      }
+    ]
+  },
+  "astrid_question": {
+    "requires": [
+      "keptLedger",
+      "astridTalked",
+      "!astridAdmitted",
+      "!astridShut",
+      "clues>=1"
+    ],
+    "steps": [
+      {
+        "say": "I told you. I don’t know the name.",
+        "who": "ASTRID"
+      },
+      {
+        "pick": {
+          "prompt": "Show her what?",
+          "answers": [
+            {
+              "clues": [
+                "matchbook"
+              ],
+              "run": "astrid_admits"
+            },
+            {
+              "clues": [
+                "wahl_lyktan"
+              ],
+              "run": "astrid_admits"
+            }
+          ],
+          "wrong": "astrid_shut"
+        }
+      }
+    ]
+  },
+  "astrid_admits": {
+    "steps": [
+      {
+        "say": "Your matches. From the gutter he died in.",
+        "who": "EK"
+      },
+      {
+        "say": "...Fridays. He came in Fridays.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Sat at the back. Never paid for a drink.",
+        "who": "ASTRID"
+      },
+      {
+        "do": {
+          "clue": "wahl_fridays",
+          "flag": "astridAdmitted",
+          "note": "Astrid knew Wahl. Fridays, the back table."
+        }
+      }
+    ]
+  },
+  "astrid_shut": {
+    "steps": [
+      {
+        "say": "That proves nothing, Detective.",
+        "who": "ASTRID"
+      },
+      {
+        "do": {
+          "flag": "astridShut"
+        }
+      }
+    ]
+  },
+  "astrid_promised": {
+    "requires": [
+      "promisedAstrid"
+    ],
+    "steps": [
+      {
+        "say": "Tonight. I haven’t forgotten.",
+        "who": "ASTRID"
+      }
+    ]
+  },
+  "astrid_refused": {
+    "requires": [
+      "astridRefused"
+    ],
+    "steps": [
+      {
+        "say": "I’ve said what I can.",
+        "who": "ASTRID"
+      }
+    ]
+  },
+  "astrid_threatened": {
+    "requires": [
+      "threatenedAstrid"
+    ],
+    "steps": [
+      {
+        "say": "Please. Just go.",
+        "who": "ASTRID"
+      }
+    ]
+  },
+  "astrid_watching": {
+    "requires": [
+      "coatWatching"
+    ],
+    "steps": [
+      {
+        "say": "I don’t know why you did that. Thank you, I think.",
+        "who": "ASTRID"
+      }
+    ]
+  },
+  "coat_count": {
+    "requires": [
+      "coatWatching"
+    ],
+    "steps": [
+      {
+        "say": "I’m keeping count.",
+        "who": "COAT"
+      }
+    ]
+  },
+  "coat_thorough": {
+    "requires": [
+      "tookBribe",
+      "!coatWatching"
+    ],
+    "steps": [
+      {
+        "say": "Be thorough, Detective.",
+        "who": "COAT"
+      }
+    ]
+  },
+  "drinker_1": {
+    "once": true,
+    "steps": [
+      {
+        "say": "Quiet day. Always quiet before it isn’t.",
+        "who": "DRINKER"
+      }
+    ]
+  },
+  "drinker_2": {
+    "once": true,
+    "steps": [
+      {
+        "say": "You a policeman? You walk like one.",
+        "who": "DRINKER"
+      }
+    ]
+  },
+  "drinker_3": {
+    "steps": [
+      {
+        "say": "Rain’s good for business. Bad for people.",
+        "who": "DRINKER"
+      }
+    ]
+  },
+  "lyktan_order": {
+    "requires": [
+      "astridTalked"
+    ],
+    "steps": [
+      {
+        "say": "Coffee on the counter. Aquavit on the shelf."
+      },
+      {
+        "choice": [
+          {
+            "label": "Coffee. 2 kr",
+            "run": [
+              "lyktan_coffee",
+              "lyktan_broke"
+            ]
+          },
+          {
+            "label": "Aquavit. 5 kr",
+            "run": [
+              "lyktan_aquavit",
+              "lyktan_broke"
+            ]
+          },
+          {
+            "label": "Nothing.",
+            "run": "lyktan_nothing"
+          }
+        ]
+      }
+    ]
+  },
+  "lyktan_coffee": {
+    "requires": [
+      "wallet>=2"
+    ],
+    "steps": [
+      {
+        "do": {
+          "wallet": -2
+        }
+      },
+      {
+        "say": "Black, in a thick white cup. The best thing in the room."
+      },
+      {
+        "run": [
+          "think"
+        ]
+      }
+    ]
+  },
+  "lyktan_aquavit": {
+    "requires": [
+      "wallet>=5"
+    ],
+    "steps": [
+      {
+        "do": {
+          "wallet": -5
+        }
+      },
+      {
+        "say": "It burns all the way down."
+      },
+      {
+        "say": "Somebody has to drink it neat.",
+        "who": "EK"
+      }
+    ]
+  },
+  "lyktan_broke": {
+    "steps": [
+      {
+        "say": "Not on what’s in my pocket.",
+        "who": "EK"
+      }
+    ]
+  },
+  "lyktan_nothing": {
+    "steps": []
+  },
+  "lyktan_tip": {
+    "requires": [
+      "!tookTip"
+    ],
+    "steps": [
+      {
+        "say": "Four kronor under a saucer. Last night’s tip."
+      },
+      {
+        "choice": [
+          {
+            "label": "Pocket it.",
+            "run": "lyktan_tip_take"
+          },
+          {
+            "label": "Leave it.",
+            "run": "lyktan_tip_leave"
+          }
+        ]
+      }
+    ]
+  },
+  "lyktan_tip_take": {
+    "steps": [
+      {
+        "do": {
+          "wallet": 4,
+          "integrity": -1,
+          "flag": "tookTip"
+        }
+      },
+      {
+        "say": "Astrid doesn’t look up."
+      }
+    ]
+  },
+  "lyktan_tip_leave": {
+    "steps": [
+      {
+        "say": "Hers, not mine.",
+        "who": "EK"
+      }
+    ]
+  },
+  "lyktan_stay": {
+    "requires": [
+      "!astridTalked"
+    ],
+    "steps": [
+      {
+        "say": "Not before I’ve talked to her.",
+        "who": "EK"
+      }
+    ]
+  },
+  "lyktan_leave": {
+    "requires": [
+      "astridTalked"
+    ],
+    "steps": [
+      {
+        "say": "The day goes grey. Then dark."
+      },
+      {
+        "card": "lyktan_end"
+      }
+    ]
+  },
+  "bark_counter": {
+    "steps": [
+      {
+        "say": "Sticky with old spills."
+      }
+    ]
+  },
+  "bark_shelf": {
+    "steps": [
+      {
+        "say": "Aquavit bottles in a neat row. Nobody drinks it neat."
+      }
+    ]
+  },
+  "bark_lantern": {
+    "steps": [
+      {
+        "say": "The lantern gives the room a warmth it hasn’t earned."
+      }
+    ]
+  },
+  "bark_lyktan_table": {
+    "steps": [
+      {
+        "say": "Chairs up. The floor’s still wet from the mop."
       }
     ]
   }

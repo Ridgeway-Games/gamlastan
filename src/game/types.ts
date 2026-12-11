@@ -3,7 +3,7 @@ import type { PaletteName } from "./palette";
 export type Direction = "up" | "down" | "left" | "right";
 export type Action = Direction | "confirm" | "cancel" | "select";
 
-export type GameMode = "title" | "playing" | "dialogue" | "choice" | "cutscene" | "fade" | "card" | "menu";
+export type GameMode = "title" | "playing" | "dialogue" | "choice" | "cutscene" | "pick" | "fade" | "card" | "menu";
 
 /** A character standing in a scene. */
 export interface ActorDef {
@@ -47,6 +47,22 @@ export interface TriggerDef {
   scripts?: string[];
 }
 
+/** An unmarked place to examine: a hiding spot, or a counter to talk across. */
+export interface SpotDef {
+  x: number;
+  y: number;
+  /** Width in tiles (default 1). */
+  w?: number;
+  /** Script ids tried in order; when none applies the tile's own line is used. */
+  scripts?: string[];
+  /** Actor id addressed from here, as if the player faced them. */
+  talkTo?: string;
+  /** While these hold the spot glints, on maps that still give hints. */
+  hint?: string[];
+  /** While these hold the spot glints on every map: it carries the story. */
+  clue?: string[];
+}
+
 /** A light source, in tile units. */
 export interface LightDef {
   x: number;
@@ -72,6 +88,9 @@ export interface MapDef {
   props: PropDef[];
   lights: LightDef[];
   triggers?: TriggerDef[];
+  spots?: SpotDef[];
+  /** Early scenes glint on optional finds too; later scenes only on vital ones. */
+  hints?: boolean;
   /** Script run when the faced tile has this object or ground id. */
   examine: { objects: Record<string, string>; ground: Record<string, string> };
   /** Script ids tried in order when the scene starts or is restored. */
@@ -84,25 +103,49 @@ export interface Effects {
   integrity?: number;
   leverage?: number;
   flag?: string;
+  flags?: string[];
+  /** Id of a notebook clue from src/content/clues.json. */
+  clue?: string;
   objective?: string;
   note?: string;
+}
+
+/** One script id, or several tried in order. */
+export type RunRef = string | string[];
+
+/** The player picks clues from the notebook; a matching set runs its script. */
+export interface PickDef {
+  prompt: string;
+  /** How many clues to pick (default 1). */
+  count?: number;
+  answers: { clues: string[]; run: RunRef }[];
+  /** Script for any other pick. */
+  wrong: string;
 }
 
 export type Step =
   | { say: string; who?: string }
   | { do: Effects }
-  | { choice: { label: string; run: string }[] }
-  | { run: string }
+  | { choice: ChoiceOption[] }
+  | { run: RunRef }
+  | { pick: PickDef }
   | { walk: { actor: string; x: number; y: number } }
   | { face: { actor: string; dir: Direction } }
   | { wait: number }
   | { scene: string }
   | { card: string };
 
+/** Options whose conditions fail are not offered. */
+export interface ChoiceOption {
+  label: string;
+  run: RunRef;
+  requires?: string[];
+}
+
 export interface ScriptDef {
   /** Runs a single time per save. */
   once?: boolean;
-  /** Flags ("x", "!x") and comparisons ("integrity>=1"). */
+  /** Flags ("x", "!x"), clues ("clue:x", "!clue:x") and comparisons ("integrity>=1", "clues>=2"). */
   requires?: string[];
   steps: Step[];
 }
@@ -117,6 +160,8 @@ export interface GameState {
   objective: string;
   notes: string[];
   flags: Record<string, boolean>;
+  /** Ids of notebook clues, in the order found. */
+  clues: string[];
   /** Ids of once-only scripts that have finished. */
   seen: string[];
   /** Id of the card being shown, if the scene ended on one. */

@@ -2,7 +2,9 @@
 - [x] Scene 1, the alley: night look, rain, lamplight, choices, notebook, wallet, debug panel, saving.
 - [x] Scene 1 drafted lines (four new examine lines, the Coat's vague greeting and waiting line) — approved for now.
 - [x] Scene 2, Ek's flat — grey morning room, rent notice, Berg's call, envelope branch, page and scene card.
-- [ ] Scene 3, Lyktan.
+- [x] Found cash with a keep-or-leave choice, coffee and drinks to buy, notebook clues, deductions over coffee, fading amber hints.
+- [x] Scene 3, Lyktan — Astrid's and the Coat's branches, the evidence moment with Astrid, coffee and aquavit.
+- [ ] Sean to edit or approve the drafted lines for the finds, coffee, clues, deductions and Astrid's evidence moment.
 - [ ] Scene 4, Trångsund.
 - [ ] Scene 5, epilogue and final card.
 - [ ] Play all four routes end to end.

@@ -1,0 +1,155 @@
+{
+  "id": "lyktan",
+  "name": "Källaren Lyktan",
+  "palette": "interior",
+  "rain": false,
+  "width": 10,
+  "height": 9,
+  "spawn": {
+    "x": 4,
+    "y": 7,
+    "facing": "up"
+  },
+  "ground": [
+    [6,6,6,6,6,6,6,6,6,6],
+    [6,6,6,6,6,6,6,6,6,6],
+    [6,6,6,6,6,6,6,6,6,6],
+    [6,6,6,6,6,6,6,6,6,6],
+    [6,6,6,6,6,6,6,6,6,6],
+    [6,6,6,6,6,6,6,6,6,6],
+    [6,6,6,6,6,6,6,6,6,6],
+    [6,6,6,6,6,6,6,6,6,6],
+    [6,6,6,6,6,6,6,6,6,6]
+  ],
+  "objects": [
+    [10,19,19,19,19,10,20,19,10,10],
+    [10,0,0,0,0,18,0,0,22,10],
+    [10,18,18,18,23,18,0,0,0,10],
+    [10,0,0,0,0,0,0,0,0,10],
+    [10,0,21,0,0,21,0,0,0,10],
+    [10,0,0,0,0,0,0,0,0,10],
+    [10,0,22,0,0,0,0,21,0,10],
+    [10,0,0,0,0,0,0,0,0,10],
+    [10,10,10,10,16,10,10,10,10,10]
+  ],
+  "collision": [
+    [1,1,1,1,1,1,1,1,1,1],
+    [1,0,0,0,0,1,0,0,1,1],
+    [1,1,1,1,1,1,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,1,0,0,1,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,1,0,0,0,0,1,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,1,1,1,1,1,1,1,1,1]
+  ],
+  "actors": [
+    {
+      "id": "astrid",
+      "x": 2,
+      "y": 1,
+      "facing": "down",
+      "sprite": "astrid",
+      "scripts": [
+        "astrid_kept",
+        "lyktan_bribe",
+        "astrid_question",
+        "astrid_promised",
+        "astrid_refused",
+        "astrid_threatened",
+        "astrid_watching"
+      ]
+    },
+    {
+      "id": "drinker",
+      "x": 1,
+      "y": 6,
+      "facing": "right",
+      "sprite": "drinker",
+      "scripts": [
+        "drinker_1",
+        "drinker_2",
+        "drinker_3"
+      ]
+    },
+    {
+      "id": "coat",
+      "x": 8,
+      "y": 2,
+      "facing": "left",
+      "sprite": "coat",
+      "requires": [
+        "tookBribe"
+      ],
+      "scripts": [
+        "lyktan_bribe",
+        "coat_count",
+        "coat_thorough"
+      ]
+    }
+  ],
+  "props": [],
+  "lights": [
+    {
+      "x": 6.5,
+      "y": 0.8,
+      "radius": 4.0
+    }
+  ],
+  "spots": [
+    {
+      "x": 2,
+      "y": 2,
+      "talkTo": "astrid",
+      "clue": [
+        "!astridTalked"
+      ]
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "scripts": [
+        "lyktan_order"
+      ]
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "scripts": [
+        "lyktan_tip"
+      ]
+    },
+    {
+      "x": 4,
+      "y": 8,
+      "scripts": [
+        "lyktan_stay",
+        "lyktan_leave"
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "x": 4,
+      "y": 8,
+      "scripts": [
+        "lyktan_stay",
+        "lyktan_leave"
+      ]
+    }
+  ],
+  "examine": {
+    "objects": {
+      "18": "bark_counter",
+      "23": "bark_counter",
+      "19": "bark_shelf",
+      "20": "bark_lantern",
+      "21": "bark_lyktan_table",
+      "22": "bark_lyktan_table"
+    },
+    "ground": {}
+  },
+  "onEnter": [
+    "lyktan_intro"
+  ]
+}

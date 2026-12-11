@@ -25,3 +25,7 @@ export const FLICKER_PERIOD_MS = 6400;
 export const FLICKER_MS = 110;
 /** How much of a lamp's core is covered by light pixels (0 to 1). */
 export const GLOW_COVERAGE = 0.5;
+/** With no progress in a scene for this long, vital clue glints grow stronger. */
+export const HINT_ASSIST_MS = 25000;
+/** Most clues listed at once when picking from the notebook. */
+export const PICK_ROWS = 6;

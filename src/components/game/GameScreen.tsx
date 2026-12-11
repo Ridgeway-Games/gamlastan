@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { SCREEN_HEIGHT, SCREEN_WIDTH, SHELL_PALETTE } from "@/game/config";
+import { PICK_ROWS, SCREEN_HEIGHT, SCREEN_WIDTH, SHELL_PALETTE } from "@/game/config";
 import { Engine, type UiSnapshot } from "@/game/engine";
 import { getPalette } from "@/game/palette";
 import { TouchControls } from "./TouchControls";
@@ -84,6 +84,9 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
   // The shell and dialogue box keep one palette; in-screen overlays follow the scene.
   const activeFrame = framePreview ?? frame;
   const card = ui.card ? cards[ui.card] : undefined;
+  const pick = ui.scene === "pick" ? ui.pick : null;
+  // Keep the cursor in view when the notebook holds more clues than fit.
+  const pickFrom = pick ? Math.max(0, Math.min(pick.cursor - PICK_ROWS + 1, pick.items.length - PICK_ROWS)) : 0;
   const inScene = ui.scene !== "title" && ui.scene !== "card" && ui.scene !== "fade";
   const vars = {
     ...Object.fromEntries(Object.entries(getPalette(SHELL_PALETTE)).map(([k, v]) => [`--pal-${k}`, v])),
@@ -133,7 +136,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
                 {inScene && <div className="hud-wallet">{copy.wallet.replace("{n}", String(ui.wallet))}</div>}
                 {inScene && ui.toast && (
                   <div className="hud-toast" role="status">
-                    <strong>{copy.newObjective}</strong>
+                    <strong>{ui.toastKind === "clue" ? copy.newClue : copy.newObjective}</strong>
                     {ui.toast}
                   </div>
                 )}
@@ -142,6 +145,24 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
                     {ui.speaker && <span className="dialogue-speaker">{ui.speaker}</span>}
                     <p>{ui.text}</p>
                     {ui.textDone && ui.hasMore && <span className="dialogue-arrow" aria-hidden />}
+                  </div>
+                )}
+                {pick && (
+                  <div className="pick-screen" role="listbox" aria-label={pick.prompt}>
+                    <div className="pick-prompt">{pick.prompt}</div>
+                    <div className="pick-list">
+                      {pick.items.slice(pickFrom, pickFrom + PICK_ROWS).map((item, offset) => {
+                        const index = pickFrom + offset;
+                        return (
+                          <p key={item.name} role="option" aria-selected={index === pick.cursor} data-chosen={item.chosen}>
+                            <span className="choice-cursor">{index === pick.cursor ? ">" : ""}</span>
+                            <span>{item.name}</span>
+                          </p>
+                        );
+                      })}
+                    </div>
+                    <p className="pick-text">{pick.items[pick.cursor]?.text}</p>
+                    <div className="pick-hint">{copy.pickHint}</div>
                   </div>
                 )}
                 {ui.scene === "choice" && (
@@ -163,7 +184,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
         {touch && <TouchControls input={engine.input} />}
       </div>
       {ui.mode === "menu" && <NotebookMenu
-        notebook={{ objective: ui.objective, wallet: ui.wallet, notes: ui.notes }}
+        notebook={{ objective: ui.objective, wallet: ui.wallet, notes: ui.notes, clues: ui.clues }}
         onClose={closeMenu}
         engine={engine}
         frame={frame}
