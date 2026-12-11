@@ -3,54 +3,105 @@ import type { PaletteName } from "./palette";
 export type Direction = "up" | "down" | "left" | "right";
 export type Action = Direction | "confirm" | "cancel" | "select";
 
-export type GameMode = "title" | "playing" | "dialogue" | "menu";
+export type GameMode = "title" | "playing" | "dialogue" | "choice" | "cutscene" | "fade" | "card" | "menu";
 
-export interface NpcDef {
+/** A character standing in a scene. */
+export interface ActorDef {
   id: string;
   x: number;
   y: number;
   facing: Direction;
-  dialogue: string;
-  /** Key characters are drawn with the accent colour. */
-  key?: boolean;
+  sprite: string;
+  /** Script ids tried in order when the player talks to them. */
+  scripts: string[];
+  /** Conditions for being in the scene at all. */
+  requires?: string[];
+  /** Hidden actors wait off-stage until a script walks them in. */
+  hidden?: boolean;
 }
 
-export interface ExitDef {
+/** A solid thing drawn on the ground that can be examined. */
+export interface PropDef {
+  id: string;
   x: number;
   y: number;
-  toMap: string;
-  toX: number;
-  toY: number;
-  facing?: Direction;
+  /** Width in tiles (default 1). */
+  w?: number;
+  sprite: string;
+  scripts: string[];
+  /** While these conditions hold the prop shows a clue glint. */
+  clue?: string[];
+}
+
+/** A light source, in tile units. */
+export interface LightDef {
+  x: number;
+  y: number;
+  radius: number;
+  flicker?: boolean;
 }
 
 export interface MapDef {
   id: string;
   name: string;
   palette?: PaletteName;
+  rain?: boolean;
   width: number;
   height: number;
   spawn: { x: number; y: number; facing: Direction };
   ground: number[][];
   objects: number[][];
   collision: number[][];
-  npcs: NpcDef[];
-  exits: ExitDef[];
+  actors: ActorDef[];
+  props: PropDef[];
+  lights: LightDef[];
+  /** Script run when the faced tile has this object or ground id. */
+  examine: { objects: Record<string, string>; ground: Record<string, string> };
+  /** Script ids tried in order when the scene starts or is restored. */
+  onEnter: string[];
 }
 
-export interface DialogueNode {
-  id: string;
-  /** Flag names that must be set; prefix with "!" to require a flag to be unset. */
+/** Changes applied the moment a script reaches them. */
+export interface Effects {
+  wallet?: number;
+  integrity?: number;
+  leverage?: number;
+  flag?: string;
+  objective?: string;
+  note?: string;
+}
+
+export type Step =
+  | { say: string; who?: string }
+  | { do: Effects }
+  | { choice: { label: string; run: string }[] }
+  | { run: string }
+  | { walk: { actor: string; x: number; y: number } }
+  | { face: { actor: string; dir: Direction } }
+  | { wait: number }
+  | { scene: string }
+  | { card: string };
+
+export interface ScriptDef {
+  /** Runs a single time per save. */
+  once?: boolean;
+  /** Flags ("x", "!x") and comparisons ("integrity>=1"). */
   requires?: string[];
-  /** Flags set when the node finishes. */
-  sets?: string[];
-  lines: string[];
+  steps: Step[];
 }
 
 /** The whole persistent game state. Must stay JSON-serialisable. */
 export interface GameState {
   mapId: string;
   player: { x: number; y: number; facing: Direction };
+  wallet: number;
+  integrity: number;
+  leverage: number;
+  objective: string;
+  notes: string[];
   flags: Record<string, boolean>;
-  discovered: string[];
+  /** Ids of once-only scripts that have finished. */
+  seen: string[];
+  /** Id of the card being shown, if the scene ended on one. */
+  card: string | null;
 }

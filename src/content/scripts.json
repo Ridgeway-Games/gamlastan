@@ -1,0 +1,269 @@
+{
+  "alley_intro": {
+    "once": true,
+    "steps": [
+      {
+        "say": "Rain on the cobbles. Two in the morning. Gamla Stan sleeps badly."
+      },
+      {
+        "do": {
+          "objective": "Examine the scene"
+        }
+      }
+    ]
+  },
+  "berg_first": {
+    "once": true,
+    "steps": [
+      {
+        "say": "Detective Ek. Over here.",
+        "who": "BERG"
+      },
+      {
+        "say": "Male, forty or so. One wound, close and quick.",
+        "who": "BERG"
+      },
+      {
+        "say": "Neighbour says his name’s Nils Wahl.",
+        "who": "BERG"
+      },
+      {
+        "say": "Wallet’s gone. Dealer, probably. Nobody saw anything.",
+        "who": "BERG"
+      },
+      {
+        "say": "Nobody ever does.",
+        "who": "EK"
+      }
+    ]
+  },
+  "berg_warm": {
+    "requires": [
+      "integrity>=1"
+    ],
+    "steps": [
+      {
+        "say": "Whatever this is, you’re doing it right. Keep it close.",
+        "who": "BERG"
+      }
+    ]
+  },
+  "berg_cold": {
+    "requires": [
+      "integrity<=-1"
+    ],
+    "steps": [
+      {
+        "say": "I’ll write down what I saw. Nothing.",
+        "who": "BERG"
+      }
+    ]
+  },
+  "berg_neutral": {
+    "steps": [
+      {
+        "say": "Take your time. Nobody’s going anywhere.",
+        "who": "BERG"
+      }
+    ]
+  },
+  "body_first": {
+    "once": true,
+    "steps": [
+      {
+        "say": "The rain has washed most of it away."
+      },
+      {
+        "say": "Something stiff in the jacket lining."
+      },
+      {
+        "say": "A folded page. Initials, amounts, a Friday date."
+      },
+      {
+        "say": "One row ends in a word: Lyktan."
+      },
+      {
+        "do": {
+          "flag": "hasLedger",
+          "objective": "Find out what the page means",
+          "note": "Found a page in Nils Wahl’s jacket."
+        }
+      },
+      {
+        "run": "coat_arrives"
+      }
+    ]
+  },
+  "coat_arrives": {
+    "requires": [
+      "hasLedger",
+      "!keptLedger",
+      "!tookBribe"
+    ],
+    "steps": [
+      {
+        "face": {
+          "actor": "player",
+          "dir": "down"
+        }
+      },
+      {
+        "say": "Footsteps. Good shoes on wet stone."
+      },
+      {
+        "walk": {
+          "actor": "coat",
+          "x": 5,
+          "y": 11
+        }
+      },
+      {
+        "say": "Detective Ek. A quiet word.",
+        "who": "COAT"
+      },
+      {
+        "say": "That page belongs to people who’d be grateful to have it back.",
+        "who": "COAT"
+      },
+      {
+        "say": "Very grateful.",
+        "who": "COAT"
+      },
+      {
+        "face": {
+          "actor": "berg",
+          "dir": "left"
+        }
+      },
+      {
+        "say": "Berg studies the wall with great interest."
+      },
+      {
+        "choice": [
+          {
+            "label": "It goes in evidence.",
+            "run": "coat_evidence"
+          },
+          {
+            "label": "What’s grateful worth?",
+            "run": "coat_bribe"
+          }
+        ]
+      }
+    ]
+  },
+  "coat_evidence": {
+    "steps": [
+      {
+        "say": "It goes in evidence. That’s the job.",
+        "who": "EK"
+      },
+      {
+        "say": "Of course.",
+        "who": "COAT"
+      },
+      {
+        "say": "Mind the wet stones, Detective. They’re treacherous.",
+        "who": "COAT"
+      },
+      {
+        "face": {
+          "actor": "berg",
+          "dir": "right"
+        }
+      },
+      {
+        "say": "Keep that page close, Ek. People talk at the station.",
+        "who": "BERG"
+      },
+      {
+        "do": {
+          "integrity": 1,
+          "flag": "keptLedger",
+          "objective": "Trace the initials on the page",
+          "note": "Kept the page. Someone knows I have it."
+        }
+      },
+      {
+        "card": "alley_end"
+      }
+    ]
+  },
+  "coat_bribe": {
+    "steps": [
+      {
+        "say": "What’s grateful worth?",
+        "who": "EK"
+      },
+      {
+        "say": "Two thousand. Left at your door before dawn.",
+        "who": "COAT"
+      },
+      {
+        "say": "Afterwards you’ll know where to take the page.",
+        "who": "COAT"
+      },
+      {
+        "face": {
+          "actor": "berg",
+          "dir": "right"
+        }
+      },
+      {
+        "say": "Ek. Tell me you’re not.",
+        "who": "BERG"
+      },
+      {
+        "say": "Go home, Berg.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "integrity": -1,
+          "leverage": 1,
+          "flag": "tookBribe",
+          "objective": "Go home. Wait for the envelope",
+          "note": "Said yes to the coat. It was easy. That’s the worst of it."
+        }
+      },
+      {
+        "card": "alley_end"
+      }
+    ]
+  },
+  "bark_lamp": {
+    "steps": [
+      {
+        "say": "The lamp hums and flickers. It’s seen worse."
+      }
+    ]
+  },
+  "bark_wall": {
+    "steps": [
+      {
+        "say": "Wet brick. Four centuries of people have leaned here."
+      }
+    ]
+  },
+  "bark_doorway": {
+    "steps": [
+      {
+        "say": "Locked. Nobody home, or nobody answering."
+      }
+    ]
+  },
+  "bark_gutter": {
+    "steps": [
+      {
+        "say": "The gutter runs darker than the rain."
+      }
+    ]
+  },
+  "bark_window": {
+    "steps": [
+      {
+        "say": "A cat watches from the sill. It saw everything and will say nothing."
+      }
+    ]
+  }
+}

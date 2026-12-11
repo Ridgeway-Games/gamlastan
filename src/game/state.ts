@@ -1,12 +1,24 @@
-import { SAVE_KEY, START_MAP_ID } from "./config";
-import { getMap, isBlocked } from "./maps";
-import { revealedLines } from "./journal";
 import { z } from "zod";
+import chapter from "../content/chapter.json";
+import ui from "../content/ui.json";
+import { SAVE_KEY, START_MAP_ID } from "./config";
+import { getMap, hasMap, isSolid } from "./maps";
 import type { GameState } from "./types";
 
 export function createInitialState(): GameState {
   const map = getMap(START_MAP_ID);
-  return { mapId: map.id, player: { ...map.spawn }, flags: {}, discovered: [] };
+  return {
+    mapId: map.id,
+    player: { ...map.spawn },
+    wallet: chapter.wallet,
+    integrity: 0,
+    leverage: 0,
+    objective: "",
+    notes: [],
+    flags: Object.fromEntries(chapter.flags.map((f) => [f, false])),
+    seen: [],
+    card: null,
+  };
 }
 
 /** Saves only in this browser; unavailable storage never interrupts play. */
@@ -18,11 +30,25 @@ export function save(state: GameState): void {
   }
 }
 
+export function clearSave(): void {
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 const savedState = z.object({
   mapId: z.string(),
   player: z.object({ x: z.number().int(), y: z.number().int(), facing: z.enum(["up", "down", "left", "right"]) }),
+  wallet: z.number().int(),
+  integrity: z.number().int(),
+  leverage: z.number().int(),
+  objective: z.string(),
+  notes: z.array(z.string()),
   flags: z.record(z.string(), z.boolean()),
-  discovered: z.array(z.string()).default([]),
+  seen: z.array(z.string()),
+  card: z.string().nullable(),
 });
 
 /** Invalid or outdated saves safely fall back to a fresh game. */
@@ -33,8 +59,9 @@ export function load(): GameState | null {
     const parsed = savedState.safeParse(JSON.parse(raw));
     if (!parsed.success) return null;
     const state = parsed.data;
-    if (isBlocked(getMap(state.mapId), state.player.x, state.player.y)) return null;
-    state.discovered = revealedLines(state.discovered).map((line) => line.id);
+    if (!hasMap(state.mapId)) return null;
+    if (isSolid(getMap(state.mapId), state.player.x, state.player.y)) return null;
+    if (state.card !== null && !(state.card in ui.cards)) return null;
     return state;
   } catch {
     return null;

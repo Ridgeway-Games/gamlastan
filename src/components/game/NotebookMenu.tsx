@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
-import { journalEntries, journalHint, revealedLines } from "@/game/journal";
 import type { Action } from "@/game/types";
 import type { Engine } from "@/game/engine";
 import {
@@ -10,16 +9,14 @@ import {
   type FramePreference,
   type FrameTheme,
 } from "@/lib/frame";
-import copy from "@/content/journal.json";
+import copy from "@/content/ui.json";
 import frameCopy from "@/content/frames.json";
 
-type View = "menu" | "journal" | "hint" | "frame" | "custom";
+type View = "menu" | "frame" | "custom";
 
 const rootItems = [
-  { id: "journal", label: copy.journal },
-  { id: "hint", label: copy.hint },
-  { id: "frame", label: frameCopy.title },
   { id: "resume", label: copy.resume },
+  { id: "frame", label: frameCopy.title },
 ] as const;
 const frameOptions = frameCopy.options as { id: FrameTheme; label: string }[];
 const customRows = frameCopy.rows as { id: FramePart; label: string }[];
@@ -28,8 +25,14 @@ const CUSTOM_OPTION = frameOptions.findIndex((option) => option.id === "custom")
 const CUSTOM_APPLY_ROW = customRows.length;
 const CUSTOM_RESET_ROW = customRows.length + 1;
 
-interface JournalMenuProps {
-  ids: string[];
+export interface Notebook {
+  objective: string;
+  wallet: number;
+  notes: string[];
+}
+
+interface NotebookMenuProps {
+  notebook: Notebook;
   onClose: () => void;
   engine: Engine;
   frame: FramePreference;
@@ -37,14 +40,14 @@ interface JournalMenuProps {
   onApply: (preference: FramePreference) => void;
 }
 
-export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }: JournalMenuProps) {
+export function NotebookMenu({ notebook, onClose, engine, frame, onPreview, onApply }: NotebookMenuProps) {
   const [view, setView] = useState<View>("menu");
   const [cursor, setCursor] = useState(0);
   const [customRow, setCustomRow] = useState(0);
   const [draft, setDraft] = useState<FramePreference>(frame);
   const [saved, setSaved] = useState<FramePreference>(frame);
   const panelRef = useRef<HTMLElement>(null);
-  const entries = journalEntries(ids);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => onPreview(null), [onPreview]);
 
@@ -145,30 +148,22 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
     const item = rootItems[index];
     if (!item) return;
     if (item.id === "resume") onClose();
-    else if (item.id === "frame") openFrame();
-    else {
-      setView(item.id);
-      onPreview(null);
-    }
-  }, [onClose, openFrame, onPreview]);
+    else openFrame();
+  }, [onClose, openFrame]);
 
   const handleAction = useCallback((action: Action): boolean => {
     if (action === "cancel") {
       if (view === "menu") return false;
       if (view === "custom") cancelCustom();
-      else if (view === "frame") cancelFrame();
-      else {
-        setCursor(view === "journal" ? 0 : 1);
-        setView("menu");
-      }
+      else cancelFrame();
       return true;
     }
 
-    if (view === "journal" || view === "hint") return true;
     if (view === "menu") {
       if (action === "confirm") activateRoot(cursor);
-      else if (action === "up" || action === "left") setCursor((cursor + rootItems.length - 1) % rootItems.length);
-      else if (action === "down" || action === "right") setCursor((cursor + 1) % rootItems.length);
+      else if (action === "left") setCursor((cursor + rootItems.length - 1) % rootItems.length);
+      else if (action === "right") setCursor((cursor + 1) % rootItems.length);
+      else scrollRef.current?.scrollBy({ top: action === "up" ? -48 : 48 });
       return true;
     }
     if (view === "frame") {
@@ -197,7 +192,7 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
     return () => engine.setMenuActionHandler(null);
   }, [engine, handleAction]);
 
-  const heading = view === "custom" ? frameCopy.customTitle : view === "frame" ? frameCopy.title : copy[view];
+  const heading = view === "custom" ? frameCopy.customTitle : view === "frame" ? frameCopy.title : copy.notebook;
 
   return (
     <div className="journal-shade">
@@ -212,25 +207,27 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
         }}
       >
         <h1>{heading}</h1>
-        {view === "menu" && <div className="journal-options" role="menu">
-          {rootItems.map((item, index) => <Button
-            key={item.id}
-            variant="ghost"
-            className="journal-button"
-            role="menuitem"
-            data-cursor={cursor === index}
-            tabIndex={cursor === index ? 0 : -1}
-            onMouseEnter={() => setCursor(index)}
-            onClick={() => activateRoot(index)}
-          >{item.label}</Button>)}
-        </div>}
-
-        {(view === "journal" || view === "hint") && <>
-          <div className="journal-scroll" aria-live="polite">
-            <p className="journal-thoughts">{view === "hint" ? journalHint(ids) : entries.length ? entries.map((entry) => `- ${entry}`).join("\n") : copy.empty}</p>
-            {view === "journal" && ids.length > 0 && <div className="journal-sources"><h2>{copy.sources}</h2>{revealedLines(ids).map((line) => <p key={line.id}>{line.text}</p>)}</div>}
+        {view === "menu" && <>
+          <div ref={scrollRef} className="journal-scroll notebook-page">
+            <h2>{copy.objective}</h2>
+            <p>{notebook.objective || copy.noObjective}</p>
+            <h2>{copy.walletLabel}</h2>
+            <p>{copy.wallet.replace("{n}", String(notebook.wallet))}</p>
+            <h2>{copy.notes}</h2>
+            {notebook.notes.length ? notebook.notes.map((note) => <p key={note}>{note}</p>) : <p>{copy.noNotes}</p>}
           </div>
-          <div className="journal-footer"><Button variant="ghost" className="journal-button" data-cursor="true" onClick={() => setView("menu")}>{copy.back}</Button></div>
+          <div className="journal-footer journal-options notebook-options" role="menu">
+            {rootItems.map((item, index) => <Button
+              key={item.id}
+              variant="ghost"
+              className="journal-button"
+              role="menuitem"
+              data-cursor={cursor === index}
+              tabIndex={cursor === index ? 0 : -1}
+              onMouseEnter={() => setCursor(index)}
+              onClick={() => activateRoot(index)}
+            >{item.label}</Button>)}
+          </div>
         </>}
 
         {view === "frame" && <>

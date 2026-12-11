@@ -23,7 +23,8 @@ describe("case colours", () => {
 
   it("keeps Default free of casing overrides and canvas palettes at 16 roles", () => {
     expect(getFrameVariables(defaultFramePreference())).toEqual({});
-    expect(PALETTE_NAMES).toEqual(["day", "dusk", "interior"]);
+    expect(PALETTE_NAMES).toEqual(["day", "dusk", "interior", "night"]);
+    expect(Object.keys(getPalette("night"))).toEqual(Object.keys(getPalette("day")));
     expect(Object.keys(getPalette("day"))).toHaveLength(16);
   });
 
@@ -55,7 +56,7 @@ describe("case colours", () => {
   });
 
   it("does not change the separate game progress save", () => {
-    const progress = '{"mapId":"village","player":{"x":9,"y":6,"facing":"down"},"flags":{},"discovered":[]}';
+    const progress = '{"mapId":"alley"}';
     localStorage.setItem(SAVE_KEY, progress);
     saveFramePreference({ ...defaultFramePreference(), theme: "custom" });
     expect(localStorage.getItem(SAVE_KEY)).toBe(progress);

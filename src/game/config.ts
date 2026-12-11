@@ -2,9 +2,26 @@
 export const SCREEN_WIDTH = 160;
 export const SCREEN_HEIGHT = 144;
 export const TILE_SIZE = 16;
-/** Milliseconds to walk one tile. Unhurried on purpose. */
-export const MOVE_DURATION_MS = 260;
+/** Milliseconds for the player to walk one tile. Unhurried on purpose. */
+export const MOVE_DURATION_MS = 240;
+/** Milliseconds for a scripted character to walk one tile. */
+export const ACTOR_MOVE_DURATION_MS = 420;
 /** Typewriter speed, characters per second. */
-export const TEXT_SPEED_CPS = 28;
-export const START_MAP_ID = "village";
-export const SAVE_KEY = "cosy-village-save-v1";
+export const TEXT_SPEED_CPS = 32;
+/** Dialogue box size in characters; the pixel font is one em wide. */
+export const DIALOGUE_COLS = 24;
+export const DIALOGUE_ROWS = 2;
+export const START_MAP_ID = "alley";
+export const SAVE_KEY = "gamla-stan-save-v1";
+/** The console shell and dialogue box keep this palette whatever the scene uses. */
+export const SHELL_PALETTE = "day";
+export const TOAST_MS = 2800;
+export const FADE_MS = 900;
+/** Rain overlay. */
+export const RAIN_DROPS = 44;
+export const RAIN_SPEED = 170;
+/** A flickering lamp dims for FLICKER_MS once every FLICKER_PERIOD_MS. */
+export const FLICKER_PERIOD_MS = 6400;
+export const FLICKER_MS = 110;
+/** How much of a lamp's core is covered by light pixels (0 to 1). */
+export const GLOW_COVERAGE = 0.5;

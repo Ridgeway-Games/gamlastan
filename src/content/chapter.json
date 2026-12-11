@@ -1,0 +1,13 @@
+{
+  "wallet": 340,
+  "flags": [
+    "hasLedger",
+    "keptLedger",
+    "tookBribe",
+    "promisedAstrid",
+    "threatenedAstrid",
+    "coatWatching",
+    "astridSafe",
+    "astridHunted"
+  ]
+}

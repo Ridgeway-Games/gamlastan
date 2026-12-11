@@ -8,6 +8,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource/press-start-2p";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -204,17 +205,41 @@ html, body {
 .game-canvas { display: block; image-rendering: pixelated; }
 .game-overlay { position: absolute; top: 0; left: 0; transform-origin: top left; pointer-events: none; }
 
-.title-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 40px; gap: 18px; }
-.title-name { color: var(--pal-paper); font-size: 10px; letter-spacing: 1px; }
-.title-hint { color: var(--pal-stone); font-size: 6px; animation: game-blink 2.4s steps(1) infinite; }
+.title-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 12px; gap: 6px; }
+.title-name { color: var(--scene-field); font-size: 12px; letter-spacing: 1px; text-shadow: 1px 1px 0 var(--scene-clay), 2px 2px 0 var(--scene-ink); }
+.title-chapter { color: var(--scene-chalk); font-size: 6px; }
+.title-hint { position: absolute; bottom: 5px; color: var(--scene-paper); font-size: 6px; text-shadow: 1px 1px 0 var(--scene-ink); animation: game-blink 2.4s steps(1) infinite; }
+
+.card-screen {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 10px; text-align: center; color: var(--scene-chalk); font-size: 6px; line-height: 10px;
+}
+.card-screen p { margin: 0; }
+.card-title { color: var(--scene-field); font-size: 8px; line-height: 12px; }
+.card-prompt { margin-top: 8px; color: var(--scene-stone); animation: game-blink 2.4s steps(1) infinite; }
+
+.hud-wallet { position: absolute; top: 3px; right: 4px; color: var(--scene-chalk); font-size: 5px; line-height: 6px; text-shadow: 1px 1px 0 var(--scene-ink); }
+.hud-toast {
+  position: absolute; top: 12px; left: 4px; right: 4px; padding: 3px 4px;
+  background: var(--scene-ink); border: 1px solid var(--scene-field); color: var(--scene-chalk); font-size: 5px; line-height: 8px;
+}
+.hud-toast strong { display: block; color: var(--scene-field); font-weight: normal; }
 
 .dialogue-box {
-  position: absolute; left: 4px; right: 4px; bottom: 4px; height: 44px;
-  box-sizing: border-box; padding: 6px 7px;
+  position: absolute; left: 2px; right: 2px; bottom: 3px; min-height: 44px;
+  box-sizing: border-box; padding: 6px 5px;
   background: var(--pal-paper); color: var(--pal-ink);
   border: 1px solid var(--pal-ink); outline: 1px solid var(--pal-paper);
 }
-.dialogue-box p { margin: 0; font-size: 6px; line-height: 10px; }
+.dialogue-box p { margin: 0; font-size: 6px; line-height: 10px; white-space: pre; }
+.dialogue-box.is-narration p { color: var(--pal-shadow); }
+.dialogue-speaker {
+  position: absolute; left: 3px; top: -10px; padding: 2px 3px 1px;
+  background: var(--pal-ink); color: var(--pal-paper); border: 1px solid var(--pal-paper); font-size: 5px; line-height: 6px;
+}
+.choice-box p { display: flex; white-space: normal; }
+.choice-box p + p { margin-top: 4px; }
+.choice-cursor { flex: 0 0 9px; animation: game-blink 1.1s steps(1) infinite; }
 .dialogue-arrow {
   position: absolute; right: 6px; bottom: 4px; width: 0; height: 0;
   border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 3px solid var(--pal-ink);
@@ -288,6 +313,19 @@ html, body {
 .journal-footer { display: flex; gap: 12px; margin-top: 22px; }
 .journal-button[data-cursor="true"] { outline: 2px solid var(--pal-ink); outline-offset: 3px; background: var(--pal-stone); color: var(--pal-paper); }
 .frame-options { gap: 10px; }
+.notebook-page h2 { margin: 0 0 8px; font-size: 8px; line-height: 1.7; color: var(--pal-stone); }
+.notebook-page p { margin: 0 0 16px; font-size: 9px; line-height: 2; overflow-wrap: anywhere; }
+.notebook-options { flex-wrap: wrap; }
+.debug-panel {
+  position: fixed; top: 8px; left: 8px; z-index: 50; width: 220px; max-height: calc(100dvh - 16px); overflow-y: auto; padding: 10px;
+  background: var(--pal-ink); border: 1px solid var(--pal-stone); color: var(--pal-chalk);
+  font: 11px/1.6 ui-monospace, monospace; touch-action: manipulation; user-select: text;
+}
+.debug-panel h2 { margin: 0 0 6px; font-size: 11px; color: var(--pal-accent); }
+.debug-panel dl { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; margin: 0 0 8px; }
+.debug-panel dd { margin: 0; text-align: right; }
+.debug-panel [data-on="true"] { color: var(--pal-accent); }
+.debug-panel button { margin: 6px 6px 0 0; padding: 4px 8px; border: 1px solid var(--pal-stone); background: var(--pal-shadow); color: var(--pal-paper); font: inherit; cursor: pointer; }
 .frame-option[aria-checked="true"] { border-left: 4px solid var(--pal-accent); }
 .frame-custom-scroll { padding: 2px 4px 6px 2px; }
 .frame-custom-row { margin-bottom: 20px; }

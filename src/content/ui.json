@@ -1,0 +1,37 @@
+{
+  "title": "GAMLA STAN",
+  "chapter": "Chapter 1",
+  "titleHint": "Press A",
+  "wallet": "{n} kr",
+  "newObjective": "New objective",
+  "select": "Select",
+  "notebook": "Notebook",
+  "objective": "Objective",
+  "walletLabel": "Wallet",
+  "notes": "Notes",
+  "noObjective": "Nothing yet.",
+  "noNotes": "Nothing written yet.",
+  "resume": "Resume",
+  "back": "Back",
+  "cards": {
+    "alley_end": {
+      "title": "End of scene 1",
+      "lines": [
+        "Ek’s flat comes next."
+      ],
+      "prompt": "Press A to start again",
+      "next": "restart"
+    }
+  },
+  "debug": {
+    "title": "Debug",
+    "scene": "Scene",
+    "integrity": "Integrity",
+    "leverage": "Leverage",
+    "wallet": "Wallet",
+    "flags": "Flags",
+    "seen": "Seen",
+    "jump": "Jump to scene",
+    "reset": "Reset save"
+  }
+}

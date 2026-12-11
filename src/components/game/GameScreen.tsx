@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from "@/game/config";
+import { SCREEN_HEIGHT, SCREEN_WIDTH, SHELL_PALETTE } from "@/game/config";
 import { Engine, type UiSnapshot } from "@/game/engine";
 import { getPalette } from "@/game/palette";
 import { TouchControls } from "./TouchControls";
-import { JournalMenu } from "./JournalMenu";
+import { NotebookMenu } from "./NotebookMenu";
+import { DebugPanel } from "./DebugPanel";
 import { Button } from "@/components/ui/button";
 import {
   defaultFramePreference,
@@ -12,10 +13,12 @@ import {
   saveFramePreference,
   type FramePreference,
 } from "@/lib/frame";
-import journalCopy from "@/content/journal.json";
+import copy from "@/content/ui.json";
 import frameCopy from "@/content/frames.json";
 
-export function GameScreen() {
+const cards = copy.cards as Record<string, { title: string; lines: string[]; prompt: string }>;
+
+export function GameScreen({ debug = false }: { debug?: boolean }) {
   const [engine] = useState(() => new Engine());
   const [ui, setUi] = useState<UiSnapshot>(() => engine.snapshot());
   const [scale, setScale] = useState(2);
@@ -78,10 +81,13 @@ export function GameScreen() {
     engine.toggleMenu();
   }, [engine]);
 
-  const pal = getPalette(ui.paletteName);
+  // The shell and dialogue box keep one palette; in-screen overlays follow the scene.
   const activeFrame = framePreview ?? frame;
+  const card = ui.card ? cards[ui.card] : undefined;
+  const inScene = ui.scene !== "title" && ui.scene !== "card" && ui.scene !== "fade";
   const vars = {
-    ...Object.fromEntries(Object.entries(pal).map(([k, v]) => [`--pal-${k}`, v])),
+    ...Object.fromEntries(Object.entries(getPalette(SHELL_PALETTE)).map(([k, v]) => [`--pal-${k}`, v])),
+    ...Object.fromEntries(Object.entries(getPalette(ui.paletteName)).map(([k, v]) => [`--scene-${k}`, v])),
     ...getFrameVariables(activeFrame),
   } as CSSProperties;
 
@@ -95,7 +101,7 @@ export function GameScreen() {
               className="game-frame"
               style={{ width: SCREEN_WIDTH * scale, height: SCREEN_HEIGHT * scale }}
               onPointerDown={() => {
-                if (ui.mode === "title") engine.input.press("confirm");
+                if (ui.mode === "title" || ui.mode === "card") engine.input.press("confirm");
               }}
             >
               <canvas
@@ -109,16 +115,43 @@ export function GameScreen() {
                 className="game-overlay"
                 style={{ width: SCREEN_WIDTH, height: SCREEN_HEIGHT, transform: `scale(${scale})` }}
               >
-                {ui.mode === "title" && (
+                {ui.scene === "title" && (
                   <div className="title-screen">
-                    <div className="title-name">{journalCopy.title}</div>
-                    <div className="title-hint">{journalCopy.titleHint}</div>
+                    <div className="title-name">{copy.title}</div>
+                    <div className="title-chapter">{copy.chapter}</div>
+                    <div className="title-hint">{copy.titleHint}</div>
                   </div>
                 )}
-                {ui.mode === "dialogue" && (
-                  <div className="dialogue-box" role="dialog" aria-live="polite">
+                {ui.scene === "card" && card && (
+                  <div className="card-screen">
+                    <div className="card-title">{card.title}</div>
+                    {card.lines.map((line) => <p key={line}>{line}</p>)}
+                    <p>{copy.wallet.replace("{n}", String(ui.wallet))}</p>
+                    <div className="card-prompt">{card.prompt}</div>
+                  </div>
+                )}
+                {inScene && <div className="hud-wallet">{copy.wallet.replace("{n}", String(ui.wallet))}</div>}
+                {inScene && ui.toast && (
+                  <div className="hud-toast" role="status">
+                    <strong>{copy.newObjective}</strong>
+                    {ui.toast}
+                  </div>
+                )}
+                {ui.scene === "dialogue" && (
+                  <div className={`dialogue-box${ui.speaker ? "" : " is-narration"}`} role="dialog" aria-live="polite">
+                    {ui.speaker && <span className="dialogue-speaker">{ui.speaker}</span>}
                     <p>{ui.text}</p>
                     {ui.textDone && ui.hasMore && <span className="dialogue-arrow" aria-hidden />}
+                  </div>
+                )}
+                {ui.scene === "choice" && (
+                  <div className="dialogue-box choice-box" role="listbox">
+                    {ui.choices.map((label, index) => (
+                      <p key={label} role="option" aria-selected={index === ui.choiceCursor}>
+                        <span className="choice-cursor">{index === ui.choiceCursor ? ">" : ""}</span>
+                        <span>{label}</span>
+                      </p>
+                    ))}
                   </div>
                 )}
               </div>
@@ -126,17 +159,18 @@ export function GameScreen() {
           </div>
           <div className="frame-band" aria-hidden="true">{frameCopy.band}</div>
         </div>
-        <div className="select-row"><Button variant="ghost" className="select-button" aria-label={journalCopy.select} aria-expanded={ui.mode === "menu"} onClick={closeMenu}>{journalCopy.select}</Button></div>
+        <div className="select-row"><Button variant="ghost" className="select-button" aria-label={copy.select} aria-expanded={ui.mode === "menu"} onClick={closeMenu}>{copy.select}</Button></div>
         {touch && <TouchControls input={engine.input} />}
       </div>
-      {ui.mode === "menu" && <JournalMenu
-        ids={ui.discovered}
+      {ui.mode === "menu" && <NotebookMenu
+        notebook={{ objective: ui.objective, wallet: ui.wallet, notes: ui.notes }}
         onClose={closeMenu}
         engine={engine}
         frame={frame}
         onPreview={previewFrame}
         onApply={applyFrame}
       />}
+      {debug && <DebugPanel engine={engine} />}
     </div>
   );
 }
