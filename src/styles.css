@@ -1,0 +1,307 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.208 0.042 265.755);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+/* ---- Game ---- colours come from palette.json via --pal-* vars set by GameScreen */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.game-root {
+  --frame-button: var(--pal-shadow);
+  --frame-button-text: var(--pal-chalk);
+  --frame-select: var(--pal-shadow);
+  --frame-select-text: var(--pal-chalk);
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--frame-body, var(--pal-ink));
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  font-family: "Press Start 2P", monospace;
+  touch-action: none;
+}
+.console-shell { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--frame-body, var(--pal-ink)); color: var(--frame-body-text, var(--pal-chalk)); }
+.screen-bezel { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--frame-bezel, transparent); }
+.game-area { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.game-frame { position: relative; overflow: hidden; }
+.frame-status, .frame-band { display: none; }
+.game-root:not([data-frame="default"]) .screen-bezel {
+  margin: 12px 12px 0; padding: 18px 10px 0;
+  border: 2px solid color-mix(in srgb, var(--frame-bezel) 65%, var(--pal-ink));
+  border-radius: 8px 8px 14px 14px;
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--frame-bezel) 80%, var(--pal-paper));
+}
+.game-root:not([data-frame="default"]) .frame-status {
+  position: absolute; top: 5px; left: 12px; display: flex; align-items: center; gap: 6px;
+  color: var(--frame-bezel-text); font-size: 4px; letter-spacing: 1px; opacity: 0.8;
+}
+.frame-led { width: 5px; height: 5px; background: var(--frame-led, var(--pal-accent)); border: 1px solid color-mix(in srgb, var(--frame-led, var(--pal-accent)) 60%, var(--pal-ink)); }
+.game-root:not([data-frame="default"]) .frame-band {
+  display: block; margin: 8px -10px 0; padding: 5px 4px;
+  background: var(--frame-band); color: var(--frame-band-text);
+  font-size: 5px; line-height: 1.4; letter-spacing: 1px; text-align: center; white-space: nowrap;
+}
+.game-canvas { display: block; image-rendering: pixelated; }
+.game-overlay { position: absolute; top: 0; left: 0; transform-origin: top left; pointer-events: none; }
+
+.title-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 40px; gap: 18px; }
+.title-name { color: var(--pal-paper); font-size: 10px; letter-spacing: 1px; }
+.title-hint { color: var(--pal-stone); font-size: 6px; animation: game-blink 2.4s steps(1) infinite; }
+
+.dialogue-box {
+  position: absolute; left: 4px; right: 4px; bottom: 4px; height: 44px;
+  box-sizing: border-box; padding: 6px 7px;
+  background: var(--pal-paper); color: var(--pal-ink);
+  border: 1px solid var(--pal-ink); outline: 1px solid var(--pal-paper);
+}
+.dialogue-box p { margin: 0; font-size: 6px; line-height: 10px; }
+.dialogue-arrow {
+  position: absolute; right: 6px; bottom: 4px; width: 0; height: 0;
+  border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 3px solid var(--pal-ink);
+  animation: game-blink 1.1s steps(1) infinite;
+}
+@keyframes game-blink { 50% { opacity: 0; } }
+
+.touch-controls { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 16px 28px 28px; }
+.dpad { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); }
+.touch-controls {
+  --control-edge: var(--pal-ink);
+  --control-highlight: var(--pal-stone);
+  --control-raised: 0 6px 0 var(--control-edge), 0 8px 0 var(--pal-shadow), inset 0 2px 0 var(--control-highlight);
+  --control-pressed: 0 1px 0 var(--control-edge), 0 3px 0 var(--pal-shadow), inset 0 1px 0 var(--control-edge);
+}
+.game-root:not([data-frame="default"]) .touch-controls {
+  --control-edge: color-mix(in srgb, var(--frame-button) 55%, var(--pal-ink));
+  --control-highlight: color-mix(in srgb, var(--frame-button) 82%, var(--pal-paper));
+}
+.dpad-btn {
+  position: relative; background: var(--frame-button); border: 0; padding: 0; touch-action: none;
+  box-shadow: var(--control-raised);
+}
+.touch-controls button {
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out;
+}
+.touch-controls button:focus-visible { outline: 2px solid var(--pal-paper); outline-offset: 4px; z-index: 1; }
+.dpad-btn:active { transform: translateY(5px); box-shadow: var(--control-pressed); }
+.dpad-mid { box-shadow: 0 6px 0 var(--control-edge), 0 8px 0 var(--pal-shadow); }
+.dpad-left, .dpad-right, .dpad-down { box-shadow: 0 6px 0 var(--control-edge), 0 8px 0 var(--pal-shadow); }
+.dpad-up { grid-column: 2; grid-row: 1; border-radius: 6px 6px 0 0; }
+.dpad-left { grid-column: 1; grid-row: 2; border-radius: 6px 0 0 6px; }
+.dpad-mid { grid-column: 2; grid-row: 2; }
+.dpad-right { grid-column: 3; grid-row: 2; border-radius: 0 6px 6px 0; }
+.dpad-down { grid-column: 2; grid-row: 3; border-radius: 0 0 6px 6px; }
+.ab { display: flex; gap: 14px; transform: rotate(-20deg); }
+.ab-btn {
+  width: 60px; height: 60px; border-radius: 50%; border: 0; touch-action: none;
+  background: var(--frame-button); color: var(--frame-button-text); font-family: inherit; font-size: 12px;
+  box-shadow: var(--control-raised), inset 0 -2px 0 var(--control-edge);
+}
+.ab-btn:active { transform: translateY(5px); box-shadow: var(--control-pressed); }
+.ab-b { margin-top: 28px; }
+@media (prefers-reduced-motion: reduce) {
+  .touch-controls button { transition: none; }
+}
+.select-row { display: flex; justify-content: center; flex: 0 0 44px; align-items: center; }
+.select-button {
+  height: 22px; min-width: 76px; padding: 0 12px; border-radius: 8px;
+  font-family: inherit; font-size: 8px; background: var(--frame-select); color: var(--frame-select-text);
+  box-shadow: 0 3px 0 var(--pal-ink), inset 0 1px 0 var(--pal-stone);
+}
+.select-button:hover { background: var(--frame-select); }
+.select-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pal-ink); }
+.select-button:focus-visible, .journal-button:focus-visible { outline: 2px solid var(--pal-paper); outline-offset: 3px; }
+.journal-shade { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; background: color-mix(in srgb, var(--pal-ink) 85%, transparent); }
+.game-root.is-touch .journal-shade { bottom: 196px; padding: 16px; }
+.journal-panel { width: 100%; max-width: 440px; max-height: calc(100dvh - 64px); display: flex; flex-direction: column; padding: 22px; border: 2px solid var(--pal-chalk); background: var(--pal-paper); color: var(--pal-ink); box-shadow: 6px 6px 0 var(--pal-shadow); }
+.game-root.is-touch .journal-panel { max-height: 100%; }
+.journal-panel h1 { margin: 0 0 22px; font-size: 14px; line-height: 1.7; }
+.journal-options { display: grid; gap: 12px; }
+.journal-button { min-height: 44px; height: auto; white-space: normal; font-family: inherit; font-size: 10px; line-height: 1.7; padding: 10px 14px; border-radius: 4px; background: var(--pal-chalk); color: var(--pal-ink); box-shadow: 0 3px 0 var(--pal-stone); }
+.journal-button:hover { background: var(--pal-stone); color: var(--pal-paper); }
+.journal-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pal-stone); }
+.journal-scroll { overflow-y: auto; min-height: 0; touch-action: pan-y; overscroll-behavior: contain; }
+.journal-thoughts { margin: 0; font-size: 10px; line-height: 2.2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.journal-sources { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--pal-stone); }
+.journal-sources h2 { font-size: 9px; margin: 0 0 14px; }
+.journal-sources p { font-size: 8px; line-height: 2; margin: 0 0 12px; }
+.journal-footer { display: flex; gap: 12px; margin-top: 22px; }
+.journal-button[data-cursor="true"] { outline: 2px solid var(--pal-ink); outline-offset: 3px; background: var(--pal-stone); color: var(--pal-paper); }
+.frame-options { gap: 10px; }
+.frame-option[aria-checked="true"] { border-left: 4px solid var(--pal-accent); }
+.frame-custom-scroll { padding: 2px 4px 6px 2px; }
+.frame-custom-row { margin-bottom: 20px; }
+.frame-custom-row h2 { margin: 0 0 10px; font-size: 9px; line-height: 1.7; }
+.frame-swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.frame-swatch {
+  position: relative; min-width: 0; height: 32px; padding: 0; border: 2px solid var(--pal-ink); border-radius: 2px;
+  background: var(--swatch); cursor: pointer; box-shadow: 0 3px 0 var(--pal-stone); touch-action: manipulation;
+}
+.frame-swatch[data-cursor="true"] { outline: 3px solid var(--pal-ink); outline-offset: 2px; transform: translateY(-2px); }
+.frame-swatch:focus-visible { outline: 3px solid var(--pal-accent); outline-offset: 2px; }
+.frame-custom-actions { margin-top: 8px; }
+@media (max-width: 360px) {
+  .frame-swatches { grid-template-columns: repeat(4, 1fr); }
+  .game-root:not([data-frame="default"]) .screen-bezel { margin: 8px 8px 0; padding-left: 6px; padding-right: 6px; }
+  .game-root:not([data-frame="default"]) .frame-band { margin-left: -6px; margin-right: -6px; font-size: 4px; }
+}

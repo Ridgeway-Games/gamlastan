@@ -1,0 +1,42 @@
+import { SAVE_KEY, START_MAP_ID } from "./config";
+import { getMap, isBlocked } from "./maps";
+import { revealedLines } from "./journal";
+import { z } from "zod";
+import type { GameState } from "./types";
+
+export function createInitialState(): GameState {
+  const map = getMap(START_MAP_ID);
+  return { mapId: map.id, player: { ...map.spawn }, flags: {}, discovered: [] };
+}
+
+/** Saves only in this browser; unavailable storage never interrupts play. */
+export function save(state: GameState): void {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+const savedState = z.object({
+  mapId: z.string(),
+  player: z.object({ x: z.number().int(), y: z.number().int(), facing: z.enum(["up", "down", "left", "right"]) }),
+  flags: z.record(z.string(), z.boolean()),
+  discovered: z.array(z.string()).default([]),
+});
+
+/** Invalid or outdated saves safely fall back to a fresh game. */
+export function load(): GameState | null {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = savedState.safeParse(JSON.parse(raw));
+    if (!parsed.success) return null;
+    const state = parsed.data;
+    if (isBlocked(getMap(state.mapId), state.player.x, state.player.y)) return null;
+    state.discovered = revealedLines(state.discovered).map((line) => line.id);
+    return state;
+  } catch {
+    return null;
+  }
+}
