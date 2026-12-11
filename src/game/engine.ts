@@ -3,13 +3,13 @@ import { playSfx } from "./audio";
 import { ACTOR_MOVE_DURATION_MS, FADE_MS, MOVE_DURATION_MS, TEXT_SPEED_CPS, TILE_SIZE, TOAST_MS } from "./config";
 import { meets } from "./flags";
 import { Input } from "./input";
-import { getMap, hasMap, isSolid, mapIds, propAt } from "./maps";
+import { getMap, hasMap, isSolid, mapIds, propAt, triggerAt } from "./maps";
 import { getPalette, PALETTE_NAMES, type PaletteName } from "./palette";
 import { renderBlank, renderTitle, renderWorld, type ActorView } from "./render";
 import { getScript } from "./scripts";
 import { clearSave, createInitialState, load, save } from "./state";
 import { paginate } from "./text";
-import type { Action, ActorDef, Direction, Effects, GameMode, GameState, ScriptDef } from "./types";
+import type { Action, ActorDef, Direction, Effects, GameMode, GameState, ScriptDef, TriggerDef } from "./types";
 
 const DELTA: Record<Direction, [number, number]> = {
   up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0],
@@ -86,6 +86,8 @@ export class Engine {
   private listeners = new Set<(s: UiSnapshot) => void>();
   private lastSnapKey = "";
   private savedKey = "";
+  /** A trigger waits for the direction to be let go before prompting again. */
+  private triggerLatch = false;
   private resumeMode: GameMode = "playing";
   private menuActionHandler: ((action: Action) => boolean) | null = null;
 
@@ -378,14 +380,36 @@ export class Engine {
     }
     const tapped = actions.filter((a): a is Direction => a in DELTA).pop();
     const dir = this.input.heldDirection() ?? tapped;
-    if (!dir) return;
+    if (!dir) {
+      this.triggerLatch = false;
+      return;
+    }
     p.facing = dir;
     const [dx, dy] = DELTA[dir];
+    const trigger = triggerAt(this.map, p.x + dx, p.y + dy);
+    if (trigger && !this.triggerLatch && this.fireTrigger(trigger)) return;
     if (!this.blocked(p.x + dx, p.y + dy)) {
       this.move = { fromX: p.x, fromY: p.y, t: 0 };
       p.x += dx;
       p.y += dy;
     }
+  }
+
+  /** Stepping towards a trigger prompts its conversation; the player stays put when one starts. */
+  private fireTrigger(trigger: TriggerDef): boolean {
+    const actor = trigger.talkTo ? this.actors.find((a) => a.visible && a.def.id === trigger.talkTo) : undefined;
+    const id = this.pickScript(actor?.def.scripts ?? trigger.scripts ?? []);
+    if (!id) return false;
+    if (actor) {
+      const p = this.state.player;
+      const dx = actor.x - p.x, dy = actor.y - p.y;
+      p.facing = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+      actor.facing = OPPOSITE[p.facing];
+    }
+    this.triggerLatch = true;
+    playSfx("talk");
+    this.startScript(id);
+    return true;
   }
 
   /** Talk to or examine whatever the player is facing. */

@@ -1,4 +1,4 @@
-import type { MapDef, PropDef } from "./types";
+import type { MapDef, PropDef, TriggerDef } from "./types";
 
 // Every JSON file in src/content/maps is registered by its "id".
 const modules = import.meta.glob<MapDef>("../content/maps/*.json", {
@@ -25,6 +25,10 @@ export function getMap(id: string): MapDef {
 
 export function propAt(map: MapDef, x: number, y: number): PropDef | undefined {
   return map.props.find((p) => p.y === y && x >= p.x && x < p.x + (p.w ?? 1));
+}
+
+export function triggerAt(map: MapDef, x: number, y: number): TriggerDef | undefined {
+  return map.triggers?.find((t) => t.y === y && x >= t.x && x < t.x + (t.w ?? 1));
 }
 
 /** Walls, map edges and props. Characters are checked by the engine. */

@@ -100,8 +100,38 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
     }
     return;
   }
+  if (id === OBJECT.CRATES) {
+    rect(ctx, pal, "ink", px + 1, py + 13, 14, 3);
+    rect(ctx, pal, "earth_dark", px + 2, py + 5, 12, 10);
+    rect(ctx, pal, "earth_mid", px + 3, py + 6, 10, 2);
+    rect(ctx, pal, "earth_mid", px + 3, py + 9, 10, 2);
+    rect(ctx, pal, "earth_mid", px + 3, py + 12, 10, 2);
+    rect(ctx, pal, "earth_dark", px + 4 + (tx % 2) * 2, py, 8, 5);
+    rect(ctx, pal, "earth_mid", px + 5 + (tx % 2) * 2, py + 1, 6, 2);
+    return;
+  }
   drawBricks(ctx, pal, px, py, ty);
   switch (id) {
+    case OBJECT.SHUTTERS:
+      rect(ctx, pal, "ink", px + 2, py + 2, 12, 12);
+      rect(ctx, pal, "shadow", px + 3, py + 3, 10, 10);
+      for (let i = 4; i < 13; i += 2) rect(ctx, pal, "ink", px + 3, py + i, 10, 1);
+      rect(ctx, pal, "ink", px + 7, py + 3, 2, 10);
+      break;
+    case OBJECT.POSTER:
+      rect(ctx, pal, "ink", px + 3, py + 2, 10, 12);
+      rect(ctx, pal, "chalk", px + 4, py + 3, 8, 10);
+      rect(ctx, pal, "stone", px + 5, py + 4, 6, 2);
+      for (let i = 7; i < 12; i += 2) rect(ctx, pal, "stone", px + 5, py + i, 5 - (i % 3), 1);
+      rect(ctx, pal, "earth_mid", px + 10, py + 11, 2, 2);
+      break;
+    case OBJECT.PIPE:
+      rect(ctx, pal, "ink", px + 6, py, 5, T);
+      rect(ctx, pal, "stone", px + 7, py, 2, T);
+      rect(ctx, pal, "shadow", px + 9, py, 1, T);
+      rect(ctx, pal, "ink", px + 5, py + 4, 7, 2);
+      rect(ctx, pal, "ink", px + 5, py + 12, 7, 2);
+      break;
     case OBJECT.DOOR:
       rect(ctx, pal, "ink", px + 2, py, 12, T);
       rect(ctx, pal, "earth_mid", px + 4, py + 2, 8, 12);

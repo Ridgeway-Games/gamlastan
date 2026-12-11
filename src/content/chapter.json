@@ -2,6 +2,7 @@
   "wallet": 340,
   "flags": [
     "hasLedger",
+    "metCoat",
     "keptLedger",
     "tookBribe",
     "promisedAstrid",

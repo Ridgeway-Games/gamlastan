@@ -30,12 +30,12 @@ const start = () => {
 const toChoice = () => {
   const e = start();
   talk(e);
-  e.state.player = { x: 4, y: 7, facing: "down" };
+  e.state.player = { x: 4, y: 23, facing: "down" };
   press(e, "confirm");
-  for (let i = 0; i < 20 && e.mode !== "choice"; i++) {
-    talk(e);
-    tick(e, 1000);
-  }
+  talk(e);
+  e.state.player = { x: 5, y: 29, facing: "down" };
+  press(e, "confirm");
+  talk(e);
   return e;
 };
 
@@ -47,7 +47,7 @@ describe("Scene 1: the alley", () => {
     expect(e.mode).toBe("playing");
     expect(e.state.wallet).toBe(340);
     expect(e.state.objective).toBe("Examine the scene");
-    expect(Object.values(e.state.flags)).toEqual(Array(8).fill(false));
+    expect(Object.values(e.state.flags)).toEqual(Array(9).fill(false));
     expect(e.snapshot().toast).toBe("Examine the scene");
   });
 
@@ -93,7 +93,7 @@ describe("Scene 1: the alley", () => {
   it("Berg's first report plays once; afterwards his tone follows integrity", () => {
     const e = start();
     talk(e);
-    e.state.player = { x: 3, y: 7, facing: "down" };
+    e.state.player = { x: 3, y: 23, facing: "down" };
     press(e, "confirm");
     expect(e.snapshot().speaker).toBe("BERG");
     talk(e);
@@ -106,13 +106,50 @@ describe("Scene 1: the alley", () => {
     expect(e.pickScript(berg)).toBe("berg_cold");
   });
 
-  it("reloading during the Coat's visit resumes it without repeating the find", () => {
+  it("the Coat stays vague until Ek has the page", () => {
+    const e = start();
+    talk(e);
+    e.state.player = { x: 5, y: 29, facing: "down" };
+    press(e, "confirm");
+    expect(e.snapshot().speaker).toBe("COAT");
+    expect(e.snapshot().choices).toEqual([]);
+    talk(e);
+    expect(e.mode).toBe("playing");
+    expect(e.state.flags["metCoat"]).toBe(true);
+    expect(e.pickScript(["coat_arrives", "coat_vague", "coat_waits"])).toBe("coat_waits");
+    expect(e.state).toMatchObject({ integrity: 0, leverage: 0, wallet: 340, objective: "Examine the scene" });
+  });
+
+  it("the Coat stops Ek leaving: vaguely without the page, with the final exchange once he has it", () => {
+    const e = start();
+    talk(e);
+    e.state.player = { x: 4, y: 30, facing: "down" };
+    press(e, "down");
+    tick(e, 1000);
+    talk(e);
+    expect(e.state.player).toMatchObject({ x: 4, y: 30, facing: "right" });
+    expect(e.state.flags["metCoat"]).toBe(true);
+    expect(e.mode).toBe("playing");
+    tick(e, 100);
+
+    e.state.player = { x: 4, y: 23, facing: "down" };
+    press(e, "confirm");
+    talk(e);
+    expect(e.mode).toBe("playing");
+    e.state.player = { x: 4, y: 30, facing: "down" };
+    press(e, "down");
+    talk(e);
+    expect(e.mode).toBe("choice");
+    expect(e.state.player).toMatchObject({ x: 4, y: 30 });
+    expect(e.snapshot().choices).toEqual(["It goes in evidence.", "What’s grateful worth?"]);
+  });
+
+  it("reloading during the Coat's exchange lets Ek start it again without repeating the find", () => {
     const e = toChoice();
     const again = start();
-    for (let i = 0; i < 20 && again.mode !== "choice"; i++) {
-      talk(again);
-      tick(again, 1000);
-    }
+    expect(again.mode).toBe("playing");
+    press(again, "confirm");
+    talk(again);
     expect(again.mode).toBe("choice");
     expect(again.state.notes).toEqual(e.state.notes);
     expect(again.state.seen.filter((id) => id === "body_first")).toHaveLength(1);

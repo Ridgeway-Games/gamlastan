@@ -88,9 +88,43 @@
           "objective": "Find out what the page means",
           "note": "Found a page in Nils Wahl’s jacket."
         }
+      }
+    ]
+  },
+  "coat_vague": {
+    "once": true,
+    "requires": [
+      "!hasLedger"
+    ],
+    "steps": [
+      {
+        "say": "Evening, Detective. Filthy night for it.",
+        "who": "COAT"
       },
       {
-        "run": "coat_arrives"
+        "say": "Do I know you?",
+        "who": "EK"
+      },
+      {
+        "say": "Not yet. Don’t let me keep you.",
+        "who": "COAT"
+      },
+      {
+        "do": {
+          "flag": "metCoat"
+        }
+      }
+    ]
+  },
+  "coat_waits": {
+    "requires": [
+      "metCoat",
+      "!hasLedger"
+    ],
+    "steps": [
+      {
+        "say": "I’m only waiting for the rain to ease.",
+        "who": "COAT"
       }
     ]
   },
@@ -101,22 +135,6 @@
       "!tookBribe"
     ],
     "steps": [
-      {
-        "face": {
-          "actor": "player",
-          "dir": "down"
-        }
-      },
-      {
-        "say": "Footsteps. Good shoes on wet stone."
-      },
-      {
-        "walk": {
-          "actor": "coat",
-          "x": 5,
-          "y": 11
-        }
-      },
       {
         "say": "Detective Ek. A quiet word.",
         "who": "COAT"
@@ -263,6 +281,34 @@
     "steps": [
       {
         "say": "A cat watches from the sill. It saw everything and will say nothing."
+      }
+    ]
+  },
+  "bark_shutters": {
+    "steps": [
+      {
+        "say": "Shutters bolted from inside. Somebody’s awake behind them."
+      }
+    ]
+  },
+  "bark_poster": {
+    "steps": [
+      {
+        "say": "A handbill for a dance at Mosebacke. The rain has taken the date."
+      }
+    ]
+  },
+  "bark_crates": {
+    "steps": [
+      {
+        "say": "Herring crates, empty. The smell stayed behind."
+      }
+    ]
+  },
+  "bark_pipe": {
+    "steps": [
+      {
+        "say": "The drainpipe rattles. Half the roof is coming down it."
       }
     ]
   }

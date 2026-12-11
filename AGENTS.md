@@ -38,3 +38,4 @@ use the editor.
 - Menu pausing belongs to the engine; React renders the notebook from the snapshot. Why: menus cannot advance gameplay.
 - The console shell and dialogue box read --pal-* from the fixed shell palette; overlays inside the game screen read --scene-* from the scene's palette. Why: scenes recolour without changing the shell.
 - Game progress is validated and saved in localStorage, restored after hydration; no game server functions or online integrations. Why: the game runs locally without accounts or network services.
+- Scripted prompts on movement are map "triggers" (tiles that start a conversation when the player tries to step onto them, optionally as if talking to a named actor); the engine never hard-codes positions. Why: exits and ambushes stay content.

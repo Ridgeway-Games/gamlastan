@@ -15,4 +15,8 @@ export const OBJECT = {
   DOOR: 3,
   WINDOW: 4,
   LAMP: 5,
+  SHUTTERS: 6,
+  POSTER: 7,
+  CRATES: 8,
+  PIPE: 9,
 } as const;

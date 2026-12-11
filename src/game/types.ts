@@ -33,6 +33,18 @@ export interface PropDef {
   clue?: string[];
 }
 
+/** Tiles that prompt a conversation when the player tries to step onto them. */
+export interface TriggerDef {
+  x: number;
+  y: number;
+  /** Width in tiles (default 1). */
+  w?: number;
+  /** Actor id whose scripts are tried, as if the player had talked to them. */
+  talkTo?: string;
+  /** Script ids tried in order when no actor is named. */
+  scripts?: string[];
+}
+
 /** A light source, in tile units. */
 export interface LightDef {
   x: number;
@@ -55,6 +67,7 @@ export interface MapDef {
   actors: ActorDef[];
   props: PropDef[];
   lights: LightDef[];
+  triggers?: TriggerDef[];
   /** Script run when the faced tile has this object or ground id. */
   examine: { objects: Record<string, string>; ground: Record<string, string> };
   /** Script ids tried in order when the scene starts or is restored. */
