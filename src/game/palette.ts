@@ -6,6 +6,7 @@ const palettes = {
   dusk: paletteData.dusk,
   interior: paletteData.interior,
   night: paletteData.night,
+  dawn: paletteData.dawn,
 };
 
 export type PaletteName = keyof typeof palettes;

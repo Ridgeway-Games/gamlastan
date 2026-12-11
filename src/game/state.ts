@@ -60,7 +60,7 @@ export function load(): GameState | null {
     if (!parsed.success) return null;
     const state = parsed.data;
     if (!hasMap(state.mapId)) return null;
-    if (isSolid(getMap(state.mapId), state.player.x, state.player.y)) return null;
+    if (isSolid(getMap(state.mapId), state.player.x, state.player.y, state)) return null;
     if (state.card !== null && !(state.card in ui.cards)) return null;
     return state;
   } catch {

@@ -29,6 +29,8 @@ export interface PropDef {
   w?: number;
   sprite: string;
   scripts: string[];
+  /** Conditions for the prop to be present, solid and examinable. */
+  requires?: string[];
   /** While these conditions hold the prop shows a clue glint. */
   clue?: string[];
 }
@@ -51,6 +53,8 @@ export interface LightDef {
   y: number;
   radius: number;
   flicker?: boolean;
+  /** Cool daylight or warm lamplight. */
+  tone?: "warm" | "cool";
 }
 
 export interface MapDef {

@@ -52,6 +52,20 @@ function drawCobbles(ctx: Ctx, pal: Palette, px: number, py: number, tx: number,
 
 function drawGround(ctx: Ctx, pal: Palette, id: number, px: number, py: number, tx: number, ty: number, t: number) {
   if (id === GROUND.VOID) return rect(ctx, pal, "ink", px, py, T, T);
+  if (id === GROUND.FLOOR || id === GROUND.RUG) {
+    rect(ctx, pal, "earth_mid", px, py, T, T);
+    for (let x = 0; x < T; x += 4) {
+      rect(ctx, pal, "earth_dark", px + x, py, 1, T);
+      rect(ctx, pal, "clay", px + x + 2, py + ((ty + x) % 3) * 4, 1, 5);
+    }
+    if (id === GROUND.RUG) {
+      rect(ctx, pal, "water_dark", px, py + 1, T, T - 2);
+      rect(ctx, pal, "stone", px, py + 2, T, 1);
+      rect(ctx, pal, "stone", px, py + T - 3, T, 1);
+      if ((tx + ty) % 2 === 0) rect(ctx, pal, "water", px + 6, py + 6, 4, 4);
+    }
+    return;
+  }
   if (id === GROUND.STEPS) {
     rect(ctx, pal, "grass_mid", px, py, T, T);
     for (const y of [0, 8]) {
@@ -90,7 +104,73 @@ function drawBricks(ctx: Ctx, pal: Palette, px: number, py: number, ty: number) 
   }
 }
 
+function drawPlaster(ctx: Ctx, pal: Palette, px: number, py: number) {
+  rect(ctx, pal, "shadow", px, py, T, T);
+  rect(ctx, pal, "stone", px, py + 12, T, 1);
+  rect(ctx, pal, "earth_dark", px, py + 14, T, 2);
+}
+
 function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, tx: number, ty: number) {
+  if (id === OBJECT.PLASTER) {
+    drawPlaster(ctx, pal, px, py);
+    return;
+  }
+  if (id === OBJECT.FLAT_WINDOW) {
+    drawPlaster(ctx, pal, px, py);
+    rect(ctx, pal, "ink", px + 1, py + 1, 14, 12);
+    rect(ctx, pal, "sky", px + 3, py + 2, 10, 9);
+    rect(ctx, pal, "water_dark", px + 3, py + 7, 10, 4);
+    rect(ctx, pal, "shadow", px + 4 + (tx % 2) * 3, py + 5, 4, 6);
+    rect(ctx, pal, "chalk", px + 7, py + 2, 1, 9);
+    rect(ctx, pal, "water", px + 4, py + 3, 1, 3);
+    rect(ctx, pal, "water", px + 11, py + 2, 1, 4);
+    rect(ctx, pal, "ink", px, py + 12, T, 2);
+    return;
+  }
+  if (id === OBJECT.BED || id === OBJECT.BED_FOOT) {
+    rect(ctx, pal, "ink", px + 2, py, 12, T);
+    rect(ctx, pal, "stone", px + 3, py, 10, T);
+    if (id === OBJECT.BED) {
+      rect(ctx, pal, "chalk", px + 4, py + 1, 8, 4);
+      rect(ctx, pal, "water_dark", px + 4, py + 6, 8, 10);
+      rect(ctx, pal, "water", px + 4, py + 7, 8, 1);
+    } else {
+      rect(ctx, pal, "water_dark", px + 4, py, 8, 13);
+      rect(ctx, pal, "water", px + 5, py + 5, 6, 1);
+      rect(ctx, pal, "ink", px + 2, py + 13, 12, 3);
+    }
+    rect(ctx, pal, "ink", px + 1, py, 1, T);
+    rect(ctx, pal, "ink", px + 14, py, 1, T);
+    return;
+  }
+  if (id === OBJECT.WARDROBE) {
+    rect(ctx, pal, "ink", px + 1, py, 14, T);
+    rect(ctx, pal, "earth_dark", px + 2, py, 12, T);
+    rect(ctx, pal, "earth_mid", px + 3, py + 1, 4, 13);
+    rect(ctx, pal, "earth_mid", px + 9, py + 1, 4, 13);
+    rect(ctx, pal, "accent", px + 7, py + 7, 1, 1);
+    rect(ctx, pal, "accent", px + 9, py + 7, 1, 1);
+    return;
+  }
+  if (id === OBJECT.RADIO) {
+    rect(ctx, pal, "earth_dark", px + 1, py + 10, 14, 6);
+    rect(ctx, pal, "ink", px + 2, py + 2, 12, 9);
+    rect(ctx, pal, "earth_mid", px + 3, py + 3, 10, 7);
+    rect(ctx, pal, "ink", px + 4, py + 4, 5, 5);
+    rect(ctx, pal, "stone", px + 5, py + 5, 3, 3);
+    rect(ctx, pal, "chalk", px + 11, py + 4, 1, 1);
+    rect(ctx, pal, "chalk", px + 11, py + 7, 1, 1);
+    rect(ctx, pal, "ink", px + 4, py + 2, 7, 1);
+    return;
+  }
+  if (id === OBJECT.FLAT_DOOR) {
+    drawPlaster(ctx, pal, px, py);
+    rect(ctx, pal, "ink", px + 1, py, 14, T);
+    rect(ctx, pal, "earth_dark", px + 3, py, 10, T);
+    rect(ctx, pal, "earth_mid", px + 4, py + 2, 8, 5);
+    rect(ctx, pal, "accent", px + 10, py + 9, 2, 1);
+    return;
+  }
   if (id === OBJECT.ROOF) {
     rect(ctx, pal, "ink", px, py, T, T);
     for (let i = 3; i < T; i += 4) rect(ctx, pal, "shadow", px, py + i, T, 1);
@@ -208,6 +288,43 @@ function drawBody(ctx: Ctx, pal: Palette, px: number, py: number, clue: boolean,
   if (clue && Math.floor(t / 450) % 2 === 0) rect(ctx, pal, "accent", px + 13, py + 7, 2, 2);
 }
 
+/** The flat's table, with the rent notice and ledger page on top. */
+function drawTable(ctx: Ctx, pal: Palette, px: number, py: number, w: number, clue: boolean, t: number) {
+  const width = w * T;
+  rect(ctx, pal, "ink", px + 1, py + 4, width - 2, 8);
+  rect(ctx, pal, "earth_mid", px + 2, py + 3, width - 4, 6);
+  rect(ctx, pal, "clay", px + 3, py + 4, width - 6, 1);
+  rect(ctx, pal, "earth_dark", px + 3, py + 11, 3, 5);
+  rect(ctx, pal, "earth_dark", px + width - 6, py + 11, 3, 5);
+  rect(ctx, pal, "paper", px + 6, py + 2, 8, 6);
+  rect(ctx, pal, "stone", px + 8, py + 4, 5, 1);
+  rect(ctx, pal, "chalk", px + width - 13, py + 3, 8, 5);
+  rect(ctx, pal, "stone", px + width - 11, py + 5, 4, 1);
+  if (clue && Math.floor(t / 450) % 2 === 0) rect(ctx, pal, "accent", px + width - 8, py + 2, 2, 2);
+}
+
+/** A wall telephone; the ringing glint doubles as its visual ring. */
+function drawTelephone(ctx: Ctx, pal: Palette, px: number, py: number, clue: boolean, t: number) {
+  const shake = clue && Math.floor(t / 160) % 2 === 0 ? 1 : 0;
+  rect(ctx, pal, "ink", px + 4, py + 2, 8, 12);
+  rect(ctx, pal, "stone", px + 5, py + 5, 6, 7);
+  rect(ctx, pal, "chalk", px + 4 + shake, py + 2, 8, 3);
+  rect(ctx, pal, "ink", px + 7, py + 7, 2, 2);
+  rect(ctx, pal, "ink", px + 7, py + 12, 1, 4);
+  if (clue && Math.floor(t / 450) % 2 === 0) {
+    rect(ctx, pal, "accent", px + 2, py + 3, 1, 3);
+    rect(ctx, pal, "accent", px + 13, py + 3, 1, 3);
+  }
+}
+
+function drawEnvelope(ctx: Ctx, pal: Palette, px: number, py: number, clue: boolean, t: number) {
+  rect(ctx, pal, "ink", px + 2, py + 6, 12, 8);
+  rect(ctx, pal, "paper", px + 3, py + 6, 10, 6);
+  rect(ctx, pal, "stone", px + 4, py + 7, 3, 1);
+  rect(ctx, pal, "stone", px + 9, py + 7, 3, 1);
+  if (clue && Math.floor(t / 450) % 2 === 0) rect(ctx, pal, "accent", px + 7, py + 9, 2, 2);
+}
+
 function lightScale(light: LightDef, i: number, t: number): number {
   if (!light.flicker) return 1;
   const phase = (t + i * 1700) % FLICKER_PERIOD_MS;
@@ -226,8 +343,11 @@ function drawGlow(ctx: Ctx, pal: Palette, map: MapDef, camX: number, camY: numbe
         const level = 1 - Math.hypot(wx - cx, wy - cy) / r;
         if (level <= 0 || level * GLOW_COVERAGE <= dither(wx, wy)) continue;
         const object = map.objects[Math.floor(wy / T)]?.[Math.floor(wx / T)] ?? 0;
-        if (object === OBJECT.ROOF || object === OBJECT.WINDOW || object === OBJECT.LAMP) continue;
-        rect(ctx, pal, level > 0.8 ? "field" : level > 0.42 ? "clay" : "earth_mid", wx - camX, wy - camY, 1, 1);
+        if (object === OBJECT.ROOF || object === OBJECT.WINDOW || object === OBJECT.FLAT_WINDOW || object === OBJECT.LAMP) continue;
+        const role = light.tone === "cool"
+          ? level > 0.8 ? "chalk" : level > 0.42 ? "sky" : "stone"
+          : level > 0.8 ? "field" : level > 0.42 ? "clay" : "earth_mid";
+        rect(ctx, pal, role, wx - camX, wy - camY, 1, 1);
       }
     }
   });
@@ -268,6 +388,8 @@ export interface RenderView {
   camPx: number;
   camPy: number;
   actors: ActorView[];
+  /** Ids of props present under the current conditions. */
+  visibleProps: string[];
   /** Ids of props currently showing a clue glint. */
   clues: string[];
   time: number;
@@ -292,8 +414,15 @@ export function renderWorld(ctx: Ctx, v: RenderView) {
       if (o) drawObject(ctx, pal, o, tx * T - camX, ty * T - camY, tx, ty);
     }
   drawGlow(ctx, pal, map, camX, camY, v.time);
-  for (const p of map.props)
-    if (p.sprite === "body") drawBody(ctx, pal, p.x * T - camX, p.y * T - camY, v.clues.includes(p.id), v.time);
+  for (const p of map.props) {
+    if (!v.visibleProps.includes(p.id)) continue;
+    const px = p.x * T - camX, py = p.y * T - camY;
+    const clue = v.clues.includes(p.id);
+    if (p.sprite === "body") drawBody(ctx, pal, px, py, clue, v.time);
+    else if (p.sprite === "table") drawTable(ctx, pal, px, py, p.w ?? 1, clue, v.time);
+    else if (p.sprite === "telephone") drawTelephone(ctx, pal, px, py, clue, v.time);
+    else if (p.sprite === "envelope") drawEnvelope(ctx, pal, px, py, clue, v.time);
+  }
   for (const a of [...v.actors].sort((a, b) => a.py - b.py))
     drawCharacter(ctx, pal, a.px - camX, a.py - camY, a.facing, a.sprite, a.stepping);
   if (map.rain) drawRain(ctx, pal, v.time);

@@ -19,6 +19,14 @@
       "lines": [
         "Ek’s flat comes next."
       ],
+      "prompt": "Press A to continue",
+      "next": "flat"
+    },
+    "flat_end": {
+      "title": "End of scene 2",
+      "lines": [
+        "Lyktan comes next."
+      ],
       "prompt": "Press A to start again",
       "next": "restart"
     }

@@ -9,6 +9,10 @@
     "threatenedAstrid",
     "coatWatching",
     "astridSafe",
-    "astridHunted"
+    "astridHunted",
+    "phoneAnswered",
+    "envelopePaid",
+    "envelopeRead",
+    "pageRead"
   ]
 }

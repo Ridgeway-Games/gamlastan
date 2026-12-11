@@ -357,14 +357,16 @@ export class Engine {
         this.fadeThen = null;
         then?.();
       }
-    } else if (this.mode === "card") {
-      if (confirm && cards[this.state.card ?? ""]?.next === "restart") this.restart();
+    } else if (this.mode === "card" && confirm) {
+      const next = cards[this.state.card ?? ""]?.next;
+      if (next === "restart") this.restart();
+      else if (next) this.gotoScene(next);
     }
     this.emit();
   }
 
   private blocked(x: number, y: number): boolean {
-    return isSolid(this.map, x, y) || this.actors.some((a) => a.visible && a.x === x && a.y === y);
+    return isSolid(this.map, x, y, this.state) || this.actors.some((a) => a.visible && a.x === x && a.y === y);
   }
 
   private updatePlaying(dt: number, actions: Action[]): void {
@@ -422,7 +424,7 @@ export class Engine {
     let ids: string[] = [];
     if (actor) ids = actor.def.scripts;
     else {
-      const prop = propAt(map, tx, ty);
+      const prop = propAt(map, tx, ty, this.state);
       if (prop) ids = prop.scripts;
       else {
         const object = map.objects[ty]?.[tx] ?? 0;
@@ -575,8 +577,9 @@ export class Engine {
       sprite: "ek", px, py, facing: p.facing,
       stepping: this.move !== null && Math.floor(this.move.t * 4) % 2 === 1,
     });
-    const clues = this.map.props.filter((prop) => prop.clue && meets(this.state, prop.clue)).map((prop) => prop.id);
-    renderWorld(ctx, { map: this.map, pal, camPx: px, camPy: py, actors, clues, time, fade: this.fade });
+    const visibleProps = this.map.props.filter((prop) => meets(this.state, prop.requires)).map((prop) => prop.id);
+    const clues = this.map.props.filter((prop) => visibleProps.includes(prop.id) && prop.clue && meets(this.state, prop.clue)).map((prop) => prop.id);
+    renderWorld(ctx, { map: this.map, pal, camPx: px, camPy: py, actors, visibleProps, clues, time, fade: this.fade });
   }
 
   /** Starts the animation loop; returns a stop function. */

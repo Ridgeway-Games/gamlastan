@@ -71,6 +71,24 @@
     "sky": "#7f95b5",
     "accent": "#f4c95d"
   },
+  "dawn": {
+    "ink": "#17191d",
+    "shadow": "#35383d",
+    "stone": "#737773",
+    "chalk": "#c8c5b5",
+    "paper": "#e8dfc5",
+    "grass_dark": "#30352f",
+    "grass_mid": "#555b4d",
+    "grass_light": "#8d9076",
+    "field": "#c5b787",
+    "earth_dark": "#42352e",
+    "earth_mid": "#685347",
+    "clay": "#95755a",
+    "water_dark": "#394b58",
+    "water": "#647b82",
+    "sky": "#a7b1ad",
+    "accent": "#d2a647"
+  },
   "frameColours": {
     "putty": "#c9c6b8",
     "offwhite": "#e5e0d2",

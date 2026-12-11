@@ -311,5 +311,169 @@
         "say": "The drainpipe rattles. Half the roof is coming down it."
       }
     ]
+  },
+  "flat_envelope_arrival": {
+    "once": true,
+    "requires": ["tookBribe", "!envelopePaid"],
+    "steps": [
+      {
+        "say": "A scrape at the door. An envelope on the mat."
+      },
+      {
+        "do": {
+          "wallet": 2000,
+          "flag": "envelopePaid"
+        }
+      },
+      {
+        "say": "Rent covered. That didn’t take long.",
+        "who": "EK"
+      }
+    ]
+  },
+  "flat_phone": {
+    "once": true,
+    "requires": ["keptLedger", "!phoneAnswered"],
+    "steps": [
+      {
+        "say": "It’s me. Don’t bring that page to the station.",
+        "who": "BERG"
+      },
+      {
+        "say": "Someone there asked about it before I’d even called it in.",
+        "who": "BERG"
+      },
+      {
+        "say": "Who?",
+        "who": "EK"
+      },
+      {
+        "say": "I don’t know. That’s what scares me.",
+        "who": "BERG"
+      },
+      {
+        "say": "Look at the initials. Then call me.",
+        "who": "BERG"
+      },
+      {
+        "do": {
+          "flag": "phoneAnswered"
+        }
+      }
+    ]
+  },
+  "flat_envelope": {
+    "once": true,
+    "requires": ["tookBribe", "envelopePaid", "!envelopeRead"],
+    "steps": [
+      {
+        "say": "Visit Lyktan on Västerlånggatan first.",
+        "who": "NOTE"
+      },
+      {
+        "say": "The owner talks too much. Make sure she stops.",
+        "who": "NOTE"
+      },
+      {
+        "say": "Then the page. Köpmantorget, noon.",
+        "who": "NOTE"
+      },
+      {
+        "do": {
+          "flag": "envelopeRead"
+        }
+      }
+    ]
+  },
+  "flat_rent": {
+    "once": true,
+    "steps": [
+      {
+        "say": "RENT DUE FRIDAY. 1,900 KR. Wallet: 340 kr."
+      },
+      {
+        "say": "Arithmetic is a cruel teacher.",
+        "who": "EK"
+      }
+    ]
+  },
+  "flat_page_kept": {
+    "once": true,
+    "requires": ["keptLedger", "phoneAnswered", "!pageRead"],
+    "steps": [
+      {
+        "say": "Three sets of initials. N.W. A.L. C.D.",
+        "who": "EK"
+      },
+      {
+        "say": "A.L. is tied to an address. Lyktan, on Västerlånggatan.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "flag": "pageRead",
+          "objective": "Find A.L. at Lyktan"
+        }
+      },
+      {
+        "card": "flat_end"
+      }
+    ]
+  },
+  "flat_page_bribe": {
+    "once": true,
+    "requires": ["tookBribe", "envelopeRead", "!pageRead"],
+    "steps": [
+      {
+        "say": "A.L. Lyktan. The note says she talks too much.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "flag": "pageRead",
+          "objective": "Visit Lyktan. Then Köpmantorget at noon"
+        }
+      },
+      {
+        "card": "flat_end"
+      }
+    ]
+  },
+  "flat_door": {
+    "requires": ["!pageRead"],
+    "steps": [
+      {
+        "say": "Not yet. The page first.",
+        "who": "EK"
+      }
+    ]
+  },
+  "bark_flat_window": {
+    "steps": [
+      {
+        "say": "Gamla Stan’s roofs, wet and black."
+      }
+    ]
+  },
+  "bark_flat_bed": {
+    "steps": [
+      {
+        "say": "Not yet."
+      }
+    ]
+  },
+  "bark_flat_wardrobe": {
+    "steps": [
+      {
+        "say": "One good coat. It has seen better years."
+      }
+    ]
+  },
+  "bark_flat_radio": {
+    "steps": [
+      {
+        "say": "Static, then a faint cello. Switched off."
+      }
+    ]
   }
 }
