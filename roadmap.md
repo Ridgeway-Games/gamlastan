@@ -6,6 +6,7 @@
 - [x] Scene 3, Lyktan — Astrid's and the Coat's branches, the evidence moment with Astrid, coffee and aquavit.
 - [x] Scene 3: talk to Astrid before the Coat's full exchange; show the Coat seated clearly at his table.
 - [x] Nudges when Ek is short of clues, doors back to earlier scenes, Lyktan gate on Astrid's answer, early coffee hint.
+- [x] Five quiet moments about Ek (landlord's note, betting slip, barkeep, constable, shop window) with the hidden ekHintsSeen count.
 - [ ] Sean to edit or approve the drafted lines for the finds, coffee, clues, deductions and Astrid's evidence moment.
 - [ ] Scene 4, Trångsund.
 - [ ] Scene 5, epilogue and final card.

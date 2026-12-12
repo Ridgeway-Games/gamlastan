@@ -104,6 +104,8 @@ export interface Effects {
   leverage?: number;
   flag?: string;
   flags?: string[];
+  /** Name of a hidden counter from chapter.json to raise by one. */
+  count?: string;
   /** Id of a notebook clue from src/content/clues.json. */
   clue?: string;
   objective?: string;
@@ -160,6 +162,8 @@ export interface GameState {
   objective: string;
   notes: string[];
   flags: Record<string, boolean>;
+  /** Hidden counters, never shown during play. */
+  counts: Record<string, number>;
   /** Ids of notebook clues, in the order found. */
   clues: string[];
   /** Ids of once-only scripts that have finished. */

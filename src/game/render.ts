@@ -301,6 +301,18 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
       rect(ctx, pal, "field", px + 9, py + 7, 1, 1);
       rect(ctx, pal, "field", px + 11, py + 7, 1, 1);
       break;
+    case OBJECT.SHOP_WINDOW:
+      // A lit shopfront: signboard, two panes, slips pinned behind the glass.
+      rect(ctx, pal, "ink", px + 1, py + 1, 14, 14);
+      rect(ctx, pal, "clay", px + 2, py + 2, 12, 2);
+      rect(ctx, pal, "field", px + 2, py + 5, 12, 8);
+      rect(ctx, pal, "ink", px + 7, py + 5, 2, 8);
+      for (const y of [6, 10]) {
+        rect(ctx, pal, "paper", px + 3, py + y, 2, 2);
+        rect(ctx, pal, "paper", px + 10, py + y, 3, 2);
+      }
+      rect(ctx, pal, "clay", px + 5, py + 8, 1, 2);
+      break;
     case OBJECT.LAMP:
       rect(ctx, pal, "ink", px + 7, py + 1, 2, 3);
       rect(ctx, pal, "ink", px + 4, py + 4, 8, 1);
@@ -428,7 +440,7 @@ function drawGlow(ctx: Ctx, pal: Palette, map: MapDef, camX: number, camY: numbe
         const level = 1 - Math.hypot(wx - cx, wy - cy) / r;
         if (level <= 0 || level * GLOW_COVERAGE <= dither(wx, wy)) continue;
         const object = map.objects[Math.floor(wy / T)]?.[Math.floor(wx / T)] ?? 0;
-        if (object === OBJECT.ROOF || object === OBJECT.WINDOW || object === OBJECT.FLAT_WINDOW || object === OBJECT.LAMP || object === OBJECT.LANTERN || object === OBJECT.STOVE) continue;
+        if (object === OBJECT.ROOF || object === OBJECT.WINDOW || object === OBJECT.SHOP_WINDOW || object === OBJECT.FLAT_WINDOW || object === OBJECT.LAMP || object === OBJECT.LANTERN || object === OBJECT.STOVE) continue;
         const role = light.tone === "cool"
           ? level > 0.8 ? "chalk" : level > 0.42 ? "sky" : "stone"
           : level > 0.8 ? "field" : level > 0.42 ? "clay" : "earth_mid";

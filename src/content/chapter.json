@@ -22,5 +22,8 @@
     "astridShut",
     "lookCloser",
     "backInAlley"
+  ],
+  "counts": [
+    "ekHintsSeen"
   ]
 }

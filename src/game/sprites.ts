@@ -19,6 +19,8 @@ export const SPRITES: Record<string, SpriteDef> = {
   ek: { coat: "water_dark", hat: "shadow", face: "paper", brim: true },
   berg: { coat: "water", hat: "water_dark", face: "paper", trim: "field" },
   astrid: { coat: "clay", hat: "earth_dark", face: "paper", trim: "chalk" },
+  constable: { coat: "water", hat: "water_dark", face: "paper", trim: "field" },
+  barkeep: { coat: "stone", hat: "earth_dark", face: "paper", trim: "paper" },
   drinker: { coat: "grass_dark", hat: "stone", face: "chalk" },
   coat: { coat: "chalk", hat: "stone", brim: true, tall: true },
   coat_seated: { coat: "chalk", hat: "stone", brim: true, seated: true },

@@ -54,7 +54,7 @@
     [1,1,2,0,0,0,0,3,1,1],
     [1,1,7,0,0,0,0,2,1,1],
     [1,6,2,0,0,0,0,2,1,1],
-    [2,0,0,0,0,0,0,2,1,1],
+    [2,0,0,0,0,0,0,24,1,1],
     [9,0,0,0,0,0,0,2,1,1],
     [2,0,0,0,0,0,0,6,1,1],
     [2,8,8,0,0,0,0,2,1,1],
@@ -145,6 +145,32 @@
         "!keptLedger",
         "!tookBribe"
       ]
+    },
+    {
+      "id": "constable",
+      "x": 6,
+      "y": 2,
+      "facing": "left",
+      "sprite": "constable",
+      "scripts": [
+        "constable_first",
+        "constable_again"
+      ],
+      "requires": [
+        "!keptLedger",
+        "!tookBribe"
+      ]
+    },
+    {
+      "id": "barkeep",
+      "x": 2,
+      "y": 17,
+      "facing": "right",
+      "sprite": "barkeep",
+      "scripts": [
+        "barkeep_greet",
+        "barkeep_again"
+      ]
     }
   ],
   "props": [
@@ -187,6 +213,16 @@
       "y": 23.6,
       "radius": 3.2,
       "flicker": true
+    },
+    {
+      "x": 6.9,
+      "y": 9.6,
+      "radius": 2.0
+    },
+    {
+      "x": 2.9,
+      "y": 17.6,
+      "radius": 1.8
     }
   ],
   "examine": {
@@ -198,7 +234,8 @@
       "6": "bark_shutters",
       "7": "bark_poster",
       "8": "bark_crates",
-      "9": "bark_pipe"
+      "9": "bark_pipe",
+      "24": "shop_window"
     },
     "ground": {
       "4": "bark_gutter"
@@ -224,6 +261,22 @@
       "w": 4,
       "scripts": [
         "alley_exit"
+      ]
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "w": 6,
+      "scripts": [
+        "shop_window"
+      ]
+    },
+    {
+      "x": 3,
+      "y": 18,
+      "w": 4,
+      "scripts": [
+        "barkeep_greet"
       ]
     }
   ],

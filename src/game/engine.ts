@@ -49,6 +49,7 @@ export interface DebugInfo {
   integrity: number;
   leverage: number;
   flags: Record<string, boolean>;
+  counts: Record<string, number>;
   clues: string[];
   seen: string[];
   scenes: string[];
@@ -217,7 +218,7 @@ export class Engine {
     const s = this.state;
     return {
       mapId: s.mapId, wallet: s.wallet, integrity: s.integrity, leverage: s.leverage,
-      flags: { ...s.flags }, clues: [...s.clues], seen: [...s.seen], scenes: mapIds(),
+      flags: { ...s.flags }, counts: { ...s.counts }, clues: [...s.clues], seen: [...s.seen], scenes: mapIds(),
     };
   }
 
@@ -340,6 +341,7 @@ export class Engine {
     if (e.leverage) s.leverage += e.leverage;
     if (e.flag) s.flags[e.flag] = true;
     for (const f of e.flags ?? []) s.flags[f] = true;
+    if (e.count) s.counts[e.count] = (s.counts[e.count] ?? 0) + 1;
     if (e.clue && !s.clues.includes(e.clue)) {
       s.clues.push(e.clue);
       const name = getClue(e.clue)?.name;

@@ -1517,5 +1517,102 @@
         ]
       }
     ]
+  },
+  "shop_window": {
+    "once": true,
+    "steps": [
+      {
+        "say": "Not today. ...Not today.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "count": "ekHintsSeen"
+        }
+      }
+    ]
+  },
+  "barkeep_greet": {
+    "once": true,
+    "steps": [
+      {
+        "face": {
+          "actor": "player",
+          "dir": "left"
+        }
+      },
+      {
+        "say": "Back so soon, Detective? Your usual table’s free. Pity about the last one.",
+        "who": "BARKEEP"
+      },
+      {
+        "do": {
+          "count": "ekHintsSeen"
+        }
+      }
+    ]
+  },
+  "barkeep_again": {
+    "steps": [
+      {
+        "say": "Back so soon, Detective? Your usual table’s free. Pity about the last one.",
+        "who": "BARKEEP"
+      }
+    ]
+  },
+  "constable_first": {
+    "once": true,
+    "steps": [
+      {
+        "say": "Ek’s good for it, whatever it is. He always is. Right up until he isn’t.",
+        "who": "CONSTABLE"
+      },
+      {
+        "do": {
+          "count": "ekHintsSeen"
+        }
+      }
+    ]
+  },
+  "constable_again": {
+    "steps": [
+      {
+        "say": "Ek’s good for it, whatever it is. He always is. Right up until he isn’t.",
+        "who": "CONSTABLE"
+      }
+    ]
+  },
+  "coat_pockets": {
+    "once": true,
+    "steps": [
+      {
+        "say": "One good coat. It has seen better years."
+      },
+      {
+        "say": "Ek. Third notice. The rent was due on the first. I don’t care whose murder you’re solving. -Lindqvist",
+        "who": "NOTE"
+      },
+      {
+        "do": {
+          "count": "ekHintsSeen"
+        }
+      },
+      {
+        "run": "betting_slip"
+      }
+    ]
+  },
+  "betting_slip": {
+    "once": true,
+    "steps": [
+      {
+        "say": "Solvalla, race 6. Stake: 2,000 kr. The ink is smudged, but the date is last Thursday."
+      },
+      {
+        "do": {
+          "count": "ekHintsSeen"
+        }
+      }
+    ]
   }
 }

@@ -53,6 +53,7 @@
     "seen": "Seen",
     "jump": "Jump to scene",
     "reset": "Reset save",
-    "clues": "Clues"
+    "clues": "Clues",
+    "counts": "Counts"
   }
 }

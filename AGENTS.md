@@ -34,7 +34,7 @@ use the editor.
 - Map, dialogue and palette data live only in src/content JSON; no hex colours or game text in code. Why: recolour by swapping palettes, edit content without code.
 - Engine constants belong in src/game/config.ts. Why: one place to tune.
 - The story is script steps in src/content/scripts.json run by the engine's script runner; effects, once-only tracking and conditions are engine logic, and maps only name script ids. Why: new scenes are added as content, not code.
-- Hidden values (integrity, leverage, flags) never enter UiSnapshot; only the debug panel reads them through Engine.debugInfo(). Why: they must never show during play.
+- Hidden values (integrity, leverage, flags, counts) never enter UiSnapshot; hidden counters are named in chapter.json "counts" and raised by a script's "count" effect; only the debug panel reads them through Engine.debugInfo(). Why: they must never show during play.
 - Menu pausing belongs to the engine; React renders the notebook from the snapshot. Why: menus cannot advance gameplay.
 - The console shell and dialogue box read --pal-* from the fixed shell palette; overlays inside the game screen read --scene-* from the scene's palette. Why: scenes recolour without changing the shell.
 - Game progress is validated and saved in localStorage, restored after hydration; no game server functions or online integrations. Why: the game runs locally without accounts or network services.

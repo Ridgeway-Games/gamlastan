@@ -133,6 +133,22 @@
         "flat_door",
         "flat_exit"
       ]
+    },
+    {
+      "x": 8,
+      "y": 3,
+      "scripts": [
+        "coat_pockets",
+        "betting_slip"
+      ]
+    },
+    {
+      "x": 8,
+      "y": 4,
+      "scripts": [
+        "coat_pockets",
+        "betting_slip"
+      ]
     }
   ]
 }
