@@ -124,6 +124,10 @@
         "berg_warm",
         "berg_cold",
         "berg_neutral"
+      ],
+      "requires": [
+        "!keptLedger",
+        "!tookBribe"
       ]
     },
     {
@@ -136,6 +140,10 @@
         "coat_arrives",
         "coat_vague",
         "coat_waits"
+      ],
+      "requires": [
+        "!keptLedger",
+        "!tookBribe"
       ]
     }
   ],
@@ -151,6 +159,10 @@
       ],
       "clue": [
         "!hasLedger"
+      ],
+      "requires": [
+        "!keptLedger",
+        "!tookBribe"
       ]
     }
   ],
@@ -193,14 +205,26 @@
     }
   },
   "onEnter": [
-    "alley_intro"
+    "alley_intro",
+    "alley_again"
   ],
   "triggers": [
     {
       "x": 4,
       "y": 31,
       "w": 2,
-      "talkTo": "coat"
+      "talkTo": "coat",
+      "scripts": [
+        "alley_exit"
+      ]
+    },
+    {
+      "x": 3,
+      "y": -1,
+      "w": 4,
+      "scripts": [
+        "alley_exit"
+      ]
     }
   ],
   "hints": true,
@@ -212,6 +236,10 @@
         "alley_matchbook"
       ],
       "hint": [
+        "!clue:matchbook"
+      ],
+      "clue": [
+        "lookCloser",
         "!clue:matchbook"
       ]
     },

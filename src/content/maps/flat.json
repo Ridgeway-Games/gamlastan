@@ -119,6 +119,11 @@
       "y": 0,
       "scripts": [
         "flat_coffee"
+      ],
+      "clue": [
+        "clue:ledger",
+        "clue:matchbook",
+        "!clue:wahl_lyktan"
       ]
     },
     {
@@ -126,7 +131,7 @@
       "y": 0,
       "scripts": [
         "flat_door",
-        "flat_leave"
+        "flat_exit"
       ]
     }
   ]

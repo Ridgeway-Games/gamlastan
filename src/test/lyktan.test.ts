@@ -60,6 +60,7 @@ const toLyktan = (branch: "kept" | "bribe", matchbook = true) => {
   else face(e, 8, 2, "up");
   face(e, 4, 4, "up");
   face(e, 8, 1, "up");
+  press(e, "confirm");
   tick(e, 1500);
   press(e, "confirm");
   talk(e);
@@ -160,7 +161,20 @@ describe("Scene 3: Lyktan", () => {
     expect(e.state.flags["promisedAstrid"]).toBe(true);
     expect(e.debugInfo().integrity).toBe(2);
 
+    // She has not given him one true thing yet: the way on stays shut.
     face(e, 4, 7, "down");
+    expect(e.snapshot().choices).toEqual(["Move on.", "Back to the flat.", "Back to the alley.", "Stay."]);
+    press(e, "confirm");
+    talk(e);
+    expect(e.state.card).toBeNull();
+    expect(e.state.mapId).toBe("lyktan");
+
+    face(e, 2, 3, "up");
+    choose(e, "matchbook");
+    talk(e);
+    face(e, 4, 7, "down");
+    press(e, "confirm");
+    talk(e);
     tick(e, 1500);
     expect(e.state.card).toBe("lyktan_end");
   });
@@ -282,3 +296,108 @@ describe("Scene 3: Lyktan", () => {
     expect(e.state.wallet).toBe(1);
   });
 });
+
+describe("going back for what was missed", () => {
+  it("offers no way out of the alley before the scene has been played", () => {
+    const e = start();
+    e.state.player = { x: 4, y: 0, facing: "down" };
+    press(e, "up");
+    expect(e.mode).toBe("playing");
+    expect(e.state.mapId).toBe("alley");
+  });
+
+  it("nudges Ek over coffee when the matchbook is still in the drain", () => {
+    const e = alley("kept", false);
+    expect(e.state.flags["lookCloser"]).toBe(false);
+    face(e, 4, 1, "up");
+    choose(e, "ledger");
+    choose(e, "wallet_gone");
+    talk(e);
+    expect(e.state.clues).toContain("staged");
+    expect(e.state.flags["lookCloser"]).toBe(true);
+    expect(e.mode).toBe("playing");
+  });
+
+  it("sends Ek back to the alley when he has nothing to show Astrid, then lets him continue", () => {
+    const e = toLyktan("kept", false);
+    face(e, 2, 3, "up");
+    press(e, "confirm");
+    talk(e);
+
+    // Nothing to put in front of her: no question, only the nudge.
+    face(e, 2, 3, "up");
+    expect(e.mode).toBe("playing");
+    expect(e.state.flags["lookCloser"]).toBe(true);
+    expect(e.state.flags["astridShut"]).toBe(false);
+    expect(e.state.objective).toBe("Go back to the alley. Look closer");
+
+    face(e, 4, 7, "down");
+    press(e, "confirm");
+    talk(e);
+    expect(e.state.mapId).toBe("lyktan");
+    expect(e.state.card).toBeNull();
+
+    face(e, 4, 7, "down");
+    press(e, "down");
+    press(e, "down");
+    press(e, "confirm");
+    tick(e, 1500);
+    talk(e);
+    expect(e.state.mapId).toBe("alley");
+    expect(e.mode).toBe("playing");
+    // The Coat, Berg and the body are gone: nothing to talk to, nothing in the way.
+    face(e, 5, 29, "down");
+    expect(e.mode).toBe("playing");
+    e.state.player = { x: 4, y: 23, facing: "down" };
+    press(e, "down");
+    tick(e, 300);
+    expect(e.state.player).toMatchObject({ x: 4, y: 24 });
+
+    face(e, 5, 16, "right");
+    expect(e.state.clues).toContain("matchbook");
+    expect(e.state.objective).toBe("Show Astrid what you found");
+    expect(load()?.mapId).toBe("alley");
+
+    e.state.player = { x: 4, y: 0, facing: "down" };
+    press(e, "up");
+    expect(e.snapshot().choices).toEqual(["The flat.", "Lyktan.", "Stay."]);
+    press(e, "down");
+    press(e, "confirm");
+    tick(e, 1500);
+    talk(e);
+    expect(e.state.mapId).toBe("lyktan");
+
+    face(e, 2, 3, "up");
+    expect(e.mode).toBe("pick");
+    choose(e, "matchbook");
+    talk(e);
+    expect(e.state.flags["astridAdmitted"]).toBe(true);
+    face(e, 4, 7, "down");
+    press(e, "confirm");
+    talk(e);
+    tick(e, 1500);
+    expect(e.state.card).toBe("lyktan_end");
+  });
+
+  it("lets Ek go back from the flat and return without paying or replaying anything twice", () => {
+    const e = toLyktan("bribe");
+    const wallet = e.state.wallet;
+    face(e, 2, 3, "up");
+    face(e, 4, 7, "down");
+    press(e, "down");
+    press(e, "confirm");
+    tick(e, 1500);
+    talk(e);
+    expect(e.state.mapId).toBe("flat");
+    expect(e.state.wallet).toBe(wallet);
+    face(e, 8, 1, "up");
+    expect(e.snapshot().choices).toEqual(["Lyktan.", "Back to the alley.", "Stay."]);
+    press(e, "confirm");
+    tick(e, 1500);
+    talk(e);
+    expect(e.state.mapId).toBe("lyktan");
+    expect(e.state.card).toBeNull();
+    expect(e.state.wallet).toBe(wallet);
+  });
+});
+

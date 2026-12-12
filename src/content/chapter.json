@@ -19,6 +19,8 @@
     "astridTalked",
     "astridRefused",
     "astridAdmitted",
-    "astridShut"
+    "astridShut",
+    "lookCloser",
+    "backInAlley"
   ]
 }

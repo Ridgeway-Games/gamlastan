@@ -6,6 +6,10 @@
         "say": "Rain on the cobbles. Two in the morning. Gamla Stan sleeps badly."
       },
       {
+        "say": "No coffee since noon. I think better with a cup in my hand.",
+        "who": "EK"
+      },
+      {
         "do": {
           "objective": "Examine the scene"
         }
@@ -512,6 +516,11 @@
         "do": {
           "clue": "matchbook"
         }
+      },
+      {
+        "run": [
+          "matchbook_late"
+        ]
       }
     ]
   },
@@ -584,7 +593,8 @@
       },
       {
         "run": [
-          "think"
+          "think",
+          "think_more"
         ]
       }
     ]
@@ -665,6 +675,11 @@
         "do": {
           "clue": "staged"
         }
+      },
+      {
+        "run": [
+          "think_more"
+        ]
       }
     ]
   },
@@ -673,6 +688,11 @@
       {
         "say": "Old ground.",
         "who": "EK"
+      },
+      {
+        "run": [
+          "think_more"
+        ]
       }
     ]
   },
@@ -681,10 +701,16 @@
       {
         "say": "No. That’s just the coffee talking.",
         "who": "EK"
+      },
+      {
+        "run": [
+          "think_more"
+        ]
       }
     ]
   },
   "flat_leave": {
+    "once": true,
     "requires": [
       "pageRead"
     ],
@@ -801,20 +827,39 @@
       "!astridTalked"
     ],
     "steps": [
-      { "say": "...Detective.", "who": "ASTRID" },
-      { "say": "I know nothing. I swear it.", "who": "ASTRID" },
-      { "do": { "flag": "astridTalked" } }
+      {
+        "say": "...Detective.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "I know nothing. I swear it.",
+        "who": "ASTRID"
+      },
+      {
+        "do": {
+          "flag": "astridTalked"
+        }
+      }
     ]
   },
   "coat_lyktan_wait": {
-    "requires": ["tookBribe", "!astridTalked"],
+    "requires": [
+      "tookBribe",
+      "!astridTalked"
+    ],
     "steps": [
-      { "say": "Coffee first, Detective. Business can wait.", "who": "COAT" }
+      {
+        "say": "Coffee first, Detective. Business can wait.",
+        "who": "COAT"
+      }
     ]
   },
   "lyktan_bribe": {
     "once": true,
-    "requires": ["tookBribe", "astridTalked"],
+    "requires": [
+      "tookBribe",
+      "astridTalked"
+    ],
     "steps": [
       {
         "face": {
@@ -970,7 +1015,8 @@
         "do": {
           "clue": "wahl_fridays",
           "flag": "astridAdmitted",
-          "note": "Astrid knew Wahl. Fridays, the back table."
+          "note": "Astrid knew Wahl. Fridays, the back table.",
+          "objective": "Leave Lyktan"
         }
       }
     ]
@@ -983,7 +1029,8 @@
       },
       {
         "do": {
-          "flag": "astridShut"
+          "flag": "astridShut",
+          "objective": "Leave Lyktan"
         }
       }
     ]
@@ -1128,7 +1175,8 @@
       },
       {
         "run": [
-          "think"
+          "think",
+          "think_more"
         ]
       }
     ]
@@ -1256,6 +1304,217 @@
     "steps": [
       {
         "say": "Chairs up. The floor’s still wet from the mop."
+      }
+    ]
+  },
+  "think_more": {
+    "requires": [
+      "!clue:matchbook"
+    ],
+    "steps": [
+      {
+        "say": "Still thin. I walked that alley too fast.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "flag": "lookCloser"
+        }
+      }
+    ]
+  },
+  "astrid_nothing": {
+    "requires": [
+      "keptLedger",
+      "astridTalked",
+      "!astridAdmitted",
+      "!astridShut",
+      "!clue:matchbook",
+      "!clue:wahl_lyktan"
+    ],
+    "steps": [
+      {
+        "say": "I told you. I don’t know the name.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Nothing in my pockets says otherwise."
+      },
+      {
+        "say": "I walked that alley too fast.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "flag": "lookCloser",
+          "objective": "Go back to the alley. Look closer"
+        }
+      }
+    ]
+  },
+  "matchbook_late": {
+    "requires": [
+      "lookCloser"
+    ],
+    "steps": [
+      {
+        "say": "There. That’s what I missed.",
+        "who": "EK"
+      },
+      {
+        "run": [
+          "matchbook_astrid"
+        ]
+      }
+    ]
+  },
+  "matchbook_astrid": {
+    "requires": [
+      "keptLedger",
+      "astridTalked",
+      "!astridAdmitted",
+      "!astridShut"
+    ],
+    "steps": [
+      {
+        "do": {
+          "objective": "Show Astrid what you found"
+        }
+      }
+    ]
+  },
+  "stay": {
+    "steps": []
+  },
+  "go_alley": {
+    "steps": [
+      {
+        "do": {
+          "flag": "backInAlley"
+        }
+      },
+      {
+        "scene": "alley"
+      }
+    ]
+  },
+  "go_flat": {
+    "steps": [
+      {
+        "scene": "flat"
+      }
+    ]
+  },
+  "go_lyktan": {
+    "steps": [
+      {
+        "scene": "lyktan"
+      }
+    ]
+  },
+  "alley_again": {
+    "once": true,
+    "requires": [
+      "backInAlley"
+    ],
+    "steps": [
+      {
+        "say": "They’ve taken Wahl away. The rain is seeing to the rest."
+      }
+    ]
+  },
+  "alley_exit": {
+    "requires": [
+      "backInAlley"
+    ],
+    "steps": [
+      {
+        "choice": [
+          {
+            "label": "The flat.",
+            "run": "go_flat"
+          },
+          {
+            "label": "Lyktan.",
+            "run": "go_lyktan",
+            "requires": [
+              "pageRead"
+            ]
+          },
+          {
+            "label": "Stay.",
+            "run": "stay"
+          }
+        ]
+      }
+    ]
+  },
+  "flat_exit": {
+    "requires": [
+      "pageRead"
+    ],
+    "steps": [
+      {
+        "choice": [
+          {
+            "label": "Lyktan.",
+            "run": [
+              "flat_leave",
+              "go_lyktan"
+            ]
+          },
+          {
+            "label": "Back to the alley.",
+            "run": "go_alley"
+          },
+          {
+            "label": "Stay.",
+            "run": "stay"
+          }
+        ]
+      }
+    ]
+  },
+  "lyktan_not_yet": {
+    "requires": [
+      "keptLedger",
+      "!astridAdmitted",
+      "!astridShut"
+    ],
+    "steps": [
+      {
+        "say": "Not yet. I want one true thing from her before I go.",
+        "who": "EK"
+      }
+    ]
+  },
+  "lyktan_door": {
+    "requires": [
+      "astridTalked"
+    ],
+    "steps": [
+      {
+        "choice": [
+          {
+            "label": "Move on.",
+            "run": [
+              "lyktan_not_yet",
+              "lyktan_leave"
+            ]
+          },
+          {
+            "label": "Back to the flat.",
+            "run": "go_flat"
+          },
+          {
+            "label": "Back to the alley.",
+            "run": "go_alley"
+          },
+          {
+            "label": "Stay.",
+            "run": "stay"
+          }
+        ]
       }
     ]
   }

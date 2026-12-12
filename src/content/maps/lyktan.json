@@ -53,6 +53,7 @@
       "scripts": [
         "astrid_kept",
         "astrid_bribe_first",
+        "astrid_nothing",
         "astrid_question",
         "astrid_promised",
         "astrid_refused",
@@ -125,7 +126,7 @@
       "y": 8,
       "scripts": [
         "lyktan_stay",
-        "lyktan_leave"
+        "lyktan_door"
       ]
     }
   ],
@@ -135,7 +136,7 @@
       "y": 8,
       "scripts": [
         "lyktan_stay",
-        "lyktan_leave"
+        "lyktan_door"
       ]
     }
   ],

@@ -84,6 +84,7 @@ describe("Scene 2: Ek’s flat", () => {
     expect(e.state.wallet).toBe(340);
     expect(e.state.card).toBeNull();
     face(e, 8, 1, "up");
+    press(e, "confirm");
     tick(e, 1500);
     expect(e.state.card).toBe("flat_end");
   });
@@ -109,6 +110,7 @@ describe("Scene 2: Ek’s flat", () => {
     expect(e.state.wallet).toBe(2340);
     expect(e.state.card).toBeNull();
     face(e, 8, 1, "up");
+    press(e, "confirm");
     tick(e, 1500);
     expect(e.state.card).toBe("flat_end");
   });
@@ -141,6 +143,7 @@ describe("Scene 2: Ek’s flat", () => {
   it("keeps the hallway door waiting on the page", () => {
     const e = enterFlat("kept");
     face(e, 8, 1, "up");
+    press(e, "confirm");
     expect(e.mode).toBe("dialogue");
     expect(e.snapshot().speaker).toBe("EK");
     talk(e);
@@ -156,6 +159,7 @@ describe("Scene 2: Ek’s flat", () => {
     face(e, 4, 4, "up");
     talk(e);
     face(e, 8, 1, "up");
+    press(e, "confirm");
     tick(e, 1500);
     const again = start();
     expect(again.mode).toBe("card");
