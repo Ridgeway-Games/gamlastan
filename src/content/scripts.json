@@ -794,12 +794,27 @@
       }
     ]
   },
-  "lyktan_bribe": {
+  "astrid_bribe_first": {
     "once": true,
     "requires": [
       "tookBribe",
       "!astridTalked"
     ],
+    "steps": [
+      { "say": "...Detective.", "who": "ASTRID" },
+      { "say": "I know nothing. I swear it.", "who": "ASTRID" },
+      { "do": { "flag": "astridTalked" } }
+    ]
+  },
+  "coat_lyktan_wait": {
+    "requires": ["tookBribe", "!astridTalked"],
+    "steps": [
+      { "say": "Coffee first, Detective. Business can wait.", "who": "COAT" }
+    ]
+  },
+  "lyktan_bribe": {
+    "once": true,
+    "requires": ["tookBribe", "astridTalked"],
     "steps": [
       {
         "face": {
@@ -808,16 +823,8 @@
         }
       },
       {
-        "say": "...Detective.",
-        "who": "ASTRID"
-      },
-      {
         "say": "Detective. Miss Lind was just telling me how little she knows.",
         "who": "COAT"
-      },
-      {
-        "say": "I know nothing. I swear it.",
-        "who": "ASTRID"
       },
       {
         "say": "Make sure of it.",

@@ -319,6 +319,13 @@ export function drawCharacter(ctx: Ctx, pal: Palette, px: number, py: number, fa
   const s = SPRITES[spriteId] ?? DEFAULT_SPRITE;
   const lift = s.tall ? 4 : 0;
   const top = py - lift - (stepping ? 1 : 0);
+  if (s.seated) {
+    // Chair back and legs remain visible beside the seated figure.
+    rect(ctx, pal, "ink", px + 11, py + 3, 4, 12);
+    rect(ctx, pal, "earth_mid", px + 12, py + 4, 2, 8);
+    rect(ctx, pal, "earth_dark", px + 3, py + 12, 11, 2);
+    rect(ctx, pal, "earth_dark", px + 12, py + 14, 2, 2);
+  }
   rect(ctx, pal, "ink", px + 3, py + 14, 10, 2);
   rect(ctx, pal, s.coat, px + 4, top + 7, 8, py + 15 - (top + 7));
   if (s.tall) rect(ctx, pal, s.coat, px + 3, top + 8, 10, 6);
@@ -340,6 +347,15 @@ export function drawCharacter(ctx: Ctx, pal: Palette, px: number, py: number, fa
       rect(ctx, pal, s.trim, px + 6, top + 9, 1, 1);
       rect(ctx, pal, s.trim, px + 6, top + 11, 1, 1);
     }
+  }
+  if (s.seated) {
+    // The tabletop is in front of his lap, not above his hat.
+    rect(ctx, pal, "ink", px, py + 10, 12, 3);
+    rect(ctx, pal, "earth_mid", px + 1, py + 10, 10, 2);
+    rect(ctx, pal, "clay", px + 1, py + 10, 10, 1);
+    rect(ctx, pal, "earth_dark", px + 1, py + 13, 2, 3);
+    rect(ctx, pal, "earth_dark", px + 9, py + 13, 2, 3);
+    rect(ctx, pal, "chalk", px + 2, py + 8, 2, 2);
   }
 }
 

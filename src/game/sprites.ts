@@ -9,6 +9,8 @@ export interface SpriteDef {
   /** Brimmed hat rather than a cap. */
   brim?: boolean;
   tall?: boolean;
+  /** Seated figures include their chair and table in the same tile footprint. */
+  seated?: boolean;
   /** Buttons or other small detail. */
   trim?: ColorRole;
 }
@@ -19,6 +21,7 @@ export const SPRITES: Record<string, SpriteDef> = {
   astrid: { coat: "clay", hat: "earth_dark", face: "paper", trim: "chalk" },
   drinker: { coat: "grass_dark", hat: "stone", face: "chalk" },
   coat: { coat: "chalk", hat: "stone", brim: true, tall: true },
+  coat_seated: { coat: "chalk", hat: "stone", brim: true, seated: true },
 };
 
 export const DEFAULT_SPRITE: SpriteDef = { coat: "stone", hat: "shadow", face: "paper" };

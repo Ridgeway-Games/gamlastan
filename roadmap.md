@@ -4,6 +4,7 @@
 - [x] Scene 2, Ek's flat — grey morning room, rent notice, Berg's call, envelope branch, page and scene card.
 - [x] Found cash with a keep-or-leave choice, coffee and drinks to buy, notebook clues, deductions over coffee, fading amber hints.
 - [x] Scene 3, Lyktan — Astrid's and the Coat's branches, the evidence moment with Astrid, coffee and aquavit.
+- [x] Scene 3: talk to Astrid before the Coat's full exchange; show the Coat seated clearly at his table.
 - [ ] Sean to edit or approve the drafted lines for the finds, coffee, clues, deductions and Astrid's evidence moment.
 - [ ] Scene 4, Trångsund.
 - [ ] Scene 5, epilogue and final card.

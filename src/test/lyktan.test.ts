@@ -202,6 +202,8 @@ describe("Scene 3: Lyktan", () => {
   it("puts the Coat at the back table on the bribe route and pays 500 kr for the threat", () => {
     const e = toLyktan("bribe");
     expect(e.state.wallet).toBe(2340);
+    face(e, 2, 3, "up");
+    expect(e.state.flags["astridTalked"]).toBe(true);
     e.state.player = { x: 7, y: 2, facing: "right" };
     press(e, "confirm");
     talk(e);
@@ -214,6 +216,35 @@ describe("Scene 3: Lyktan", () => {
     expect(e.state.flags["threatenedAstrid"]).toBe(true);
     const again = start();
     expect(again.state.wallet).toBe(2840);
+  });
+
+  it("holds the Coat's full exchange until Astrid has been spoken to, including after reload", () => {
+    const e = toLyktan("bribe");
+    const before = { wallet: e.state.wallet, integrity: e.state.integrity, leverage: e.state.leverage };
+    for (let i = 0; i < 2; i++) {
+      e.state.player = { x: 7, y: 2, facing: "right" };
+      press(e, "confirm");
+      tick(e, 2000);
+      expect(e.snapshot().speaker).toBe("COAT");
+      talk(e);
+      expect(e.mode).toBe("playing");
+      expect(e.state.flags["astridTalked"]).toBe(false);
+      expect(e.state.seen).not.toContain("lyktan_bribe");
+      expect({ wallet: e.state.wallet, integrity: e.state.integrity, leverage: e.state.leverage }).toEqual(before);
+    }
+    const restored = start();
+    face(restored, 7, 2, "right");
+    expect(restored.mode).toBe("playing");
+    face(restored, 2, 3, "up");
+    expect(restored.state.flags["astridTalked"]).toBe(true);
+    expect(restored.mode).toBe("playing");
+    face(restored, 7, 2, "right");
+    expect(restored.mode).toBe("choice");
+    press(restored, "down");
+    press(restored, "confirm");
+    talk(restored);
+    expect(restored.state.flags["coatWatching"]).toBe(true);
+    expect(restored.state.wallet).toBe(before.wallet);
   });
 
   it("has no Coat in the bar on the kept route", () => {

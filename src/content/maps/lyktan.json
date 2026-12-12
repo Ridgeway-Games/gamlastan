@@ -23,7 +23,7 @@
   ],
   "objects": [
     [10,19,19,19,19,10,20,19,10,10],
-    [10,0,0,0,0,18,0,0,22,10],
+    [10,0,0,0,0,18,0,0,0,10],
     [10,18,18,18,23,18,0,0,0,10],
     [10,0,0,0,0,0,0,0,0,10],
     [10,0,21,0,0,21,0,0,0,10],
@@ -34,7 +34,7 @@
   ],
   "collision": [
     [1,1,1,1,1,1,1,1,1,1],
-    [1,0,0,0,0,1,0,0,1,1],
+    [1,0,0,0,0,1,0,0,0,1],
     [1,1,1,1,1,1,0,0,0,1],
     [1,0,0,0,0,0,0,0,0,1],
     [1,0,1,0,0,1,0,0,0,1],
@@ -52,7 +52,7 @@
       "sprite": "astrid",
       "scripts": [
         "astrid_kept",
-        "lyktan_bribe",
+        "astrid_bribe_first",
         "astrid_question",
         "astrid_promised",
         "astrid_refused",
@@ -77,11 +77,12 @@
       "x": 8,
       "y": 2,
       "facing": "left",
-      "sprite": "coat",
+      "sprite": "coat_seated",
       "requires": [
         "tookBribe"
       ],
       "scripts": [
+        "coat_lyktan_wait",
         "lyktan_bribe",
         "coat_count",
         "coat_thorough"
