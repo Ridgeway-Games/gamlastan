@@ -2,6 +2,7 @@ import {
   FLICKER_MS, FLICKER_PERIOD_MS, GLOW_COVERAGE, RAIN_DROPS, RAIN_SPEED,
   SCREEN_HEIGHT as H, SCREEN_WIDTH as W, TILE_SIZE as T,
 } from "./config";
+import signs from "../content/signs.json";
 import type { ColorRole, Palette } from "./palette";
 import { DEFAULT_SPRITE, SPRITES } from "./sprites";
 import { GROUND, OBJECT } from "./tiles";
@@ -108,6 +109,16 @@ function drawPlaster(ctx: Ctx, pal: Palette, px: number, py: number) {
   rect(ctx, pal, "shadow", px, py, T, T);
   rect(ctx, pal, "stone", px, py + 12, T, 1);
   rect(ctx, pal, "earth_dark", px, py + 14, T, 2);
+}
+
+/** Lettering on a wall sign: pixel rows from src/content/signs.json. */
+function drawSign(ctx: Ctx, pal: Palette, px: number, py: number, id: string) {
+  const sign = (signs as Record<string, { role: string; x: number; y: number; rows: string[] }>)[id];
+  if (!sign) return;
+  sign.rows.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++)
+      if (row[c] === "#") rect(ctx, pal, sign.role as ColorRole, px + sign.x + c, py + sign.y + r, 1, 1);
+  });
 }
 
 function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, tx: number, ty: number) {
@@ -259,6 +270,17 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
     rect(ctx, pal, "earth_mid", px + 5 + (tx % 2) * 2, py + 1, 6, 2);
     return;
   }
+  if (id === OBJECT.BARREL) {
+    rect(ctx, pal, "ink", px + 2, py + 13, 12, 3);
+    rect(ctx, pal, "ink", px + 3, py + 1, 10, 14);
+    rect(ctx, pal, "earth_mid", px + 4, py + 3, 8, 11);
+    rect(ctx, pal, "earth_dark", px + 6, py + 3, 1, 11);
+    rect(ctx, pal, "earth_dark", px + 9, py + 3, 1, 11);
+    rect(ctx, pal, "earth_dark", px + 4, py + 2, 8, 2);
+    rect(ctx, pal, "stone", px + 3, py + 5, 10, 1);
+    rect(ctx, pal, "stone", px + 3, py + 11, 10, 1);
+    return;
+  }
   drawBricks(ctx, pal, px, py, ty);
   switch (id) {
     case OBJECT.SHUTTERS:
@@ -313,6 +335,17 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
       }
       rect(ctx, pal, "clay", px + 5, py + 8, 1, 2);
       break;
+    case OBJECT.BAR_SIGN:
+      rect(ctx, pal, "ink", px + 1, py + 2, 14, 11);
+      rect(ctx, pal, "clay", px + 2, py + 3, 12, 1);
+      rect(ctx, pal, "clay", px + 2, py + 11, 12, 1);
+      drawSign(ctx, pal, px, py, "bar");
+      break;
+    case OBJECT.ODDS_BOARD:
+      rect(ctx, pal, "ink", px + 1, py, 14, T);
+      rect(ctx, pal, "clay", px + 2, py + 1, 12, 1);
+      drawSign(ctx, pal, px, py, "odds");
+      break;
     case OBJECT.LAMP:
       rect(ctx, pal, "ink", px + 7, py + 1, 2, 3);
       rect(ctx, pal, "ink", px + 4, py + 4, 8, 1);
@@ -331,13 +364,6 @@ export function drawCharacter(ctx: Ctx, pal: Palette, px: number, py: number, fa
   const s = SPRITES[spriteId] ?? DEFAULT_SPRITE;
   const lift = s.tall ? 4 : 0;
   const top = py - lift - (stepping ? 1 : 0);
-  if (s.seated) {
-    // Chair back and legs remain visible beside the seated figure.
-    rect(ctx, pal, "ink", px + 11, py + 3, 4, 12);
-    rect(ctx, pal, "earth_mid", px + 12, py + 4, 2, 8);
-    rect(ctx, pal, "earth_dark", px + 3, py + 12, 11, 2);
-    rect(ctx, pal, "earth_dark", px + 12, py + 14, 2, 2);
-  }
   rect(ctx, pal, "ink", px + 3, py + 14, 10, 2);
   rect(ctx, pal, s.coat, px + 4, top + 7, 8, py + 15 - (top + 7));
   if (s.tall) rect(ctx, pal, s.coat, px + 3, top + 8, 10, 6);
@@ -359,15 +385,6 @@ export function drawCharacter(ctx: Ctx, pal: Palette, px: number, py: number, fa
       rect(ctx, pal, s.trim, px + 6, top + 9, 1, 1);
       rect(ctx, pal, s.trim, px + 6, top + 11, 1, 1);
     }
-  }
-  if (s.seated) {
-    // The tabletop is in front of his lap, not above his hat.
-    rect(ctx, pal, "ink", px, py + 10, 12, 3);
-    rect(ctx, pal, "earth_mid", px + 1, py + 10, 10, 2);
-    rect(ctx, pal, "clay", px + 1, py + 10, 10, 1);
-    rect(ctx, pal, "earth_dark", px + 1, py + 13, 2, 3);
-    rect(ctx, pal, "earth_dark", px + 9, py + 13, 2, 3);
-    rect(ctx, pal, "chalk", px + 2, py + 8, 2, 2);
   }
 }
 

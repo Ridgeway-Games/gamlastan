@@ -36,4 +36,7 @@ export const OBJECT = {
   TABLE: 22,
   URN: 23,
   SHOP_WINDOW: 24,
+  BAR_SIGN: 25,
+  ODDS_BOARD: 26,
+  BARREL: 27,
 } as const;

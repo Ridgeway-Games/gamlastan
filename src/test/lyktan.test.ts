@@ -218,7 +218,7 @@ describe("Scene 3: Lyktan", () => {
     expect(e.state.wallet).toBe(2340);
     face(e, 2, 3, "up");
     expect(e.state.flags["astridTalked"]).toBe(true);
-    e.state.player = { x: 7, y: 2, facing: "right" };
+    e.state.player = { x: 8, y: 3, facing: "up" };
     press(e, "confirm");
     talk(e);
     expect(e.mode).toBe("choice");
@@ -236,7 +236,7 @@ describe("Scene 3: Lyktan", () => {
     const e = toLyktan("bribe");
     const before = { wallet: e.state.wallet, integrity: e.state.integrity, leverage: e.state.leverage };
     for (let i = 0; i < 2; i++) {
-      e.state.player = { x: 7, y: 2, facing: "right" };
+      e.state.player = { x: 8, y: 3, facing: "up" };
       press(e, "confirm");
       tick(e, 2000);
       expect(e.snapshot().speaker).toBe("COAT");
@@ -247,12 +247,12 @@ describe("Scene 3: Lyktan", () => {
       expect({ wallet: e.state.wallet, integrity: e.state.integrity, leverage: e.state.leverage }).toEqual(before);
     }
     const restored = start();
-    face(restored, 7, 2, "right");
+    face(restored, 8, 3, "up");
     expect(restored.mode).toBe("playing");
     face(restored, 2, 3, "up");
     expect(restored.state.flags["astridTalked"]).toBe(true);
     expect(restored.mode).toBe("playing");
-    face(restored, 7, 2, "right");
+    face(restored, 8, 3, "up");
     expect(restored.mode).toBe("choice");
     press(restored, "down");
     press(restored, "confirm");
@@ -263,7 +263,7 @@ describe("Scene 3: Lyktan", () => {
 
   it("has no Coat in the bar on the kept route", () => {
     const e = toLyktan("kept");
-    face(e, 7, 2, "right");
+    face(e, 8, 3, "up");
     expect(e.mode).toBe("playing");
     expect(e.state.flags["astridTalked"]).toBe(false);
   });

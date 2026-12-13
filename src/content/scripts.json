@@ -76,6 +76,16 @@
       }
     ]
   },
+  "body_berg": {
+    "requires": [
+      "!clue:wallet_gone"
+    ],
+    "steps": [
+      {
+        "run": "berg_first"
+      }
+    ]
+  },
   "body_first": {
     "once": true,
     "steps": [
@@ -1557,28 +1567,6 @@
       {
         "say": "Back so soon, Detective? Your usual table’s free. Pity about the last one.",
         "who": "BARKEEP"
-      }
-    ]
-  },
-  "constable_first": {
-    "once": true,
-    "steps": [
-      {
-        "say": "Ek’s good for it, whatever it is. He always is. Right up until he isn’t.",
-        "who": "CONSTABLE"
-      },
-      {
-        "do": {
-          "count": "ekHintsSeen"
-        }
-      }
-    ]
-  },
-  "constable_again": {
-    "steps": [
-      {
-        "say": "Ek’s good for it, whatever it is. He always is. Right up until he isn’t.",
-        "who": "CONSTABLE"
       }
     ]
   },

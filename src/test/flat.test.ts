@@ -30,6 +30,8 @@ const enterFlat = (branch: "kept" | "bribe") => {
   e.state.player = { x: 4, y: 23, facing: "down" };
   press(e, "confirm");
   talk(e);
+  press(e, "confirm");
+  talk(e);
   e.state.player = { x: 5, y: 29, facing: "down" };
   press(e, "confirm");
   talk(e);

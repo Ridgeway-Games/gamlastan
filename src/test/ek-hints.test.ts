@@ -60,16 +60,6 @@ describe("quiet moments about Ek", () => {
     expect(seen(e)).toBe(1);
   });
 
-  it("the constable's line counts the first time only", () => {
-    const e = start();
-    face(e, 5, 2, "right");
-    expect(e.snapshot().speaker).toBe("CONSTABLE");
-    talk(e);
-    face(e, 5, 2, "right");
-    talk(e);
-    expect(seen(e)).toBe(1);
-  });
-
   it("Ek's coat holds the landlord's note, then the slip", () => {
     const e = start();
     e.jumpToScene("flat");
@@ -88,7 +78,8 @@ describe("quiet moments about Ek", () => {
 
   it("keeps the count hidden, saved, and safe for older saves", () => {
     const e = start();
-    face(e, 5, 2, "right");
+    e.state.player = { x: 4, y: 9, facing: "down" };
+    press(e, "down");
     talk(e);
     expect(JSON.stringify(e.snapshot())).not.toMatch(/ekHintsSeen|counts/);
     expect(load()?.counts["ekHintsSeen"]).toBe(1);

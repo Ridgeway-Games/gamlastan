@@ -33,6 +33,8 @@ const toChoice = () => {
   e.state.player = { x: 4, y: 23, facing: "down" };
   press(e, "confirm");
   talk(e);
+  press(e, "confirm");
+  talk(e);
   e.state.player = { x: 5, y: 29, facing: "down" };
   press(e, "confirm");
   talk(e);
@@ -106,6 +108,21 @@ describe("Scene 1: the alley", () => {
     expect(e.pickScript(berg)).toBe("berg_cold");
   });
 
+  it("the body gives up nothing until Berg has reported; examining it first brings his report", () => {
+    const e = start();
+    talk(e);
+    e.state.player = { x: 4, y: 23, facing: "down" };
+    press(e, "confirm");
+    expect(e.snapshot().speaker).toBe("BERG");
+    talk(e);
+    expect(e.state.flags["hasLedger"]).toBe(false);
+    expect(e.state.clues).toEqual(["wallet_gone"]);
+    expect(e.state.seen).toContain("berg_first");
+    press(e, "confirm");
+    talk(e);
+    expect(e.state.flags["hasLedger"]).toBe(true);
+  });
+
   it("the Coat stays vague until Ek has the page", () => {
     const e = start();
     talk(e);
@@ -133,6 +150,8 @@ describe("Scene 1: the alley", () => {
     tick(e, 100);
 
     e.state.player = { x: 4, y: 23, facing: "down" };
+    press(e, "confirm");
+    talk(e);
     press(e, "confirm");
     talk(e);
     expect(e.mode).toBe("playing");
