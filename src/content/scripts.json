@@ -3,7 +3,7 @@
     "once": true,
     "steps": [
       {
-        "say": "Rain on the cobbles. Two in the morning. Gamla Stan sleeps badly."
+        "say": "2:00 am. Rain on the cobbles. Gamla Stan sleeps badly."
       },
       {
         "say": "No coffee since noon. I think better with a cup in my hand.",
@@ -99,7 +99,7 @@
         "say": "A folded page. Initials, amounts, a Friday date."
       },
       {
-        "say": "One row ends in a word: Lyktan."
+        "say": "One word still visible: Lyktan."
       },
       {
         "do": {
@@ -234,7 +234,7 @@
         "who": "EK"
       },
       {
-        "say": "Two thousand. Left at your door before dawn.",
+        "say": "Two thousand. Slid under your door before dawn.",
         "who": "COAT"
       },
       {
@@ -1552,7 +1552,7 @@
         }
       },
       {
-        "say": "Back so soon, Detective? Your usual table’s free. Pity about the last one.",
+        "say": "Back so soon, Detective? Your usual table’s free.",
         "who": "BARKEEP"
       },
       {
@@ -1565,7 +1565,7 @@
   "barkeep_again": {
     "steps": [
       {
-        "say": "Back so soon, Detective? Your usual table’s free. Pity about the last one.",
+        "say": "Back so soon, Detective? Your usual table’s free.",
         "who": "BARKEEP"
       }
     ]
@@ -1594,7 +1594,7 @@
     "once": true,
     "steps": [
       {
-        "say": "Solvalla, race 6. Stake: 2,000 kr. The ink is smudged, but the date is last Thursday."
+        "say": "Betongvallen, race 6. Stake: 2,000 kr. The ink is smudged, but the date is last Thursday."
       },
       {
         "do": {
