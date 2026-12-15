@@ -28,6 +28,11 @@ export class Input {
     this.held = this.held.filter((d) => d !== a);
   }
 
+  /** Drops every held direction, for when a touch or key is lost without a release. */
+  releaseAll(): void {
+    this.held = [];
+  }
+
   /** Most recently pressed held direction. */
   heldDirection(): Direction | undefined {
     return this.held[this.held.length - 1];
@@ -61,7 +66,7 @@ export class Input {
       const a = KEY_MAP[e.code];
       if (a) this.release(a);
     };
-    const blur = () => (this.held = []);
+    const blur = () => this.releaseAll();
     target.addEventListener("keydown", down);
     target.addEventListener("keyup", up);
     target.addEventListener("blur", blur);
