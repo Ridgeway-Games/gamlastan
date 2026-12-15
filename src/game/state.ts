@@ -3,6 +3,7 @@ import chapter from "../content/chapter.json";
 import ui from "../content/ui.json";
 import { SAVE_KEY, START_MAP_ID } from "./config";
 import { getMap, hasMap, isSolid } from "./maps";
+import { getScript } from "./scripts";
 import type { GameState } from "./types";
 
 export function createInitialState(): GameState {
@@ -20,6 +21,8 @@ export function createInitialState(): GameState {
     clues: [],
     seen: [],
     card: null,
+    backed: null,
+    at: null,
   };
 }
 
@@ -53,6 +56,8 @@ const savedState = z.object({
   clues: z.array(z.string()).default([]),
   seen: z.array(z.string()),
   card: z.string().nullable(),
+  backed: z.number().int().nullable().default(null),
+  at: z.object({ id: z.string(), i: z.number().int().min(0), queue: z.array(z.string()) }).nullable().default(null),
 });
 
 /** Invalid or outdated saves safely fall back to a fresh game. */
@@ -66,6 +71,7 @@ export function load(): GameState | null {
     if (!hasMap(state.mapId)) return null;
     if (isSolid(getMap(state.mapId), state.player.x, state.player.y, state)) return null;
     if (state.card !== null && !(state.card in ui.cards)) return null;
+    if (state.at && state.at.i >= (getScript(state.at.id)?.steps.length ?? 0)) state.at = null;
     return state;
   } catch {
     return null;

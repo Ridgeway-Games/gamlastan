@@ -37,16 +37,30 @@
     "lyktan_end": {
       "title": "End of scene 3",
       "lines": [
-        "Trångsund comes next."
+        "Köpmantorget comes next."
       ],
-      "prompt": "Press A to start again",
-      "next": "restart"
+      "prompt": "Press A to continue",
+      "next": "square"
     },
     "square_end": {
-      "title": "To be continued",
+      "title": "End of scene 4",
       "lines": [
-        "End of scene 4"
+        "Betongvallen comes next."
       ],
+      "prompt": "Press A to continue",
+      "next": "track"
+    },
+    "track_end": {
+      "title": "End of scene 5",
+      "lines": [
+        "Trångsund comes next."
+      ],
+      "prompt": "Press A to continue",
+      "next": "lane"
+    },
+    "chapter1_end": {
+      "title": "End of Chapter 1",
+      "lines": [],
       "prompt": "Press A to start again",
       "next": "restart"
     }
@@ -63,5 +77,14 @@
     "reset": "Reset save",
     "clues": "Clues",
     "counts": "Counts"
+  },
+  "race": {
+    "title": "Race card",
+    "start": "Press A for the off",
+    "done": "Press A",
+    "places": [
+      "1st",
+      "2nd"
+    ]
   }
 }

@@ -218,6 +218,20 @@ html, body {
 .card-title { color: var(--scene-field); font-size: 8px; line-height: 12px; }
 .card-prompt { margin-top: 8px; color: var(--scene-stone); animation: game-blink 2.4s steps(1) infinite; }
 
+.race-card {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  padding: 0 14px; background: var(--scene-ink); color: var(--scene-chalk); font-size: 6px; line-height: 10px;
+}
+.race-card p { margin: 0; display: grid; grid-template-columns: 8px 10px 1fr; }
+.race-card p[data-mine="true"] { color: var(--scene-paper); }
+.race-card .card-title, .race-card .card-prompt { text-align: center; }
+.race-result {
+  position: absolute; top: 3px; left: 4px; right: 4px; padding: 2px 4px; text-align: center;
+  background: var(--scene-ink); color: var(--scene-chalk); font-size: 5px; line-height: 8px;
+}
+.race-result p { margin: 0; }
+.race-result .card-prompt { margin-top: 1px; }
+
 .hud-wallet { position: absolute; top: 3px; right: 4px; color: var(--scene-chalk); font-size: 5px; line-height: 6px; text-shadow: 1px 1px 0 var(--scene-ink); }
 .hud-toast {
   position: absolute; top: 12px; left: 4px; right: 4px; padding: 3px 4px;

@@ -3,7 +3,7 @@ import type { PaletteName } from "./palette";
 export type Direction = "up" | "down" | "left" | "right";
 export type Action = Direction | "confirm" | "cancel" | "select";
 
-export type GameMode = "title" | "playing" | "dialogue" | "choice" | "cutscene" | "pick" | "fade" | "card" | "menu";
+export type GameMode = "title" | "playing" | "dialogue" | "choice" | "cutscene" | "pick" | "race" | "fade" | "card" | "menu";
 
 /** A character standing in a scene. */
 export interface ActorDef {
@@ -112,6 +112,8 @@ export interface Effects {
   clue?: string;
   objective?: string;
   note?: string;
+  /** Trap number of the dog Ek has backed in the next race. */
+  back?: number;
 }
 
 /** One script id, or several tried in order. */
@@ -132,6 +134,10 @@ export type Step =
   | { do: Effects }
   | { choice: ChoiceOption[] }
   | { run: RunRef }
+  /** Runs every listed script that applies, one after another. */
+  | { runAll: string[] }
+  /** Plays a race from src/content/races.json, then carries on. */
+  | { race: string }
   | { pick: PickDef }
   | { walk: { actor: string; x: number; y: number } }
   | { face: { actor: string; dir: Direction } }
@@ -172,4 +178,8 @@ export interface GameState {
   seen: string[];
   /** Id of the card being shown, if the scene ended on one. */
   card: string | null;
+  /** Trap number of the dog backed for the next race, if any. */
+  backed: number | null;
+  /** The script step being shown, so a reload carries on from the same line. */
+  at: { id: string; i: number; queue: string[] } | null;
 }

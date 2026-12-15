@@ -24,7 +24,19 @@
     "backInAlley",
     "askedCD",
     "handedLedger",
-    "toldToTrack"
+    "toldToTrack",
+    "reachedTrack",
+    "knowsFridayRound",
+    "betPlaced",
+    "lostRace1",
+    "betPlaced2",
+    "tookRoosCredit",
+    "wonRace2",
+    "leftTrack",
+    "reachedLane",
+    "keptPromise",
+    "astridOpened",
+    "policemanAsked"
   ],
   "counts": [
     "ekHintsSeen"

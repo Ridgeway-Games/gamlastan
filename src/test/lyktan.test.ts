@@ -401,3 +401,80 @@ describe("going back for what was missed", () => {
   });
 });
 
+
+describe("the whole chapter", () => {
+  /** Confirms through dialogue, taking the first choice and watching any race, until the mode settles. */
+  const through = (e: Engine) => {
+    for (let i = 0; i < 4000; i++) {
+      if (e.mode === "dialogue" || e.mode === "choice") press(e, "confirm");
+      else if (e.mode === "race") {
+        press(e, "confirm");
+        tick(e, 9000);
+        press(e, "confirm");
+      } else if (e.mode === "fade") tick(e, 100);
+      else return;
+    }
+  };
+  const nextScene = (e: Engine, card: string, scene: string) => {
+    through(e);
+    expect(e.state.card).toBe(card);
+    expect(e.mode).toBe("card");
+    press(e, "confirm");
+    through(e);
+    expect(e.state.mapId).toBe(scene);
+  };
+
+  it("plays from Lyktan to the end of the chapter with the page kept", () => {
+    const e = toLyktan("kept");
+    e.state.player = { x: 2, y: 3, facing: "up" };
+    press(e, "confirm");
+    talk(e);
+    press(e, "down");
+    press(e, "confirm");
+    talk(e);
+    face(e, 2, 3, "up");
+    choose(e, "matchbook");
+    talk(e);
+    e.state.player = { x: 4, y: 7, facing: "down" };
+    press(e, "confirm");
+    // The square runs itself to its card.
+    nextScene(e, "lyktan_end", "square");
+    nextScene(e, "square_end", "track");
+    expect(e.mode).toBe("playing");
+    e.state.player = { x: 5, y: 3, facing: "up" };
+    press(e, "confirm");
+    nextScene(e, "track_end", "lane");
+    expect(e.state.wallet).toBeGreaterThan(0);
+    e.state.player = { x: 5, y: 5, facing: "up" };
+    press(e, "confirm");
+    through(e);
+    expect(e.state.card).toBe("chapter1_end");
+    expect(e.state.flags["keptPromise"]).toBe(true);
+    expect(e.state.clues).toEqual(expect.arrayContaining(["friday_round", "second_book"]));
+    press(e, "confirm");
+    expect(e.mode).toBe("title");
+  });
+
+  it("plays from Lyktan to the end of the chapter with the envelope taken", () => {
+    const e = toLyktan("bribe");
+    face(e, 2, 3, "up");
+    e.state.player = { x: 8, y: 3, facing: "up" };
+    press(e, "confirm");
+    through(e);
+    expect(e.state.flags["threatenedAstrid"]).toBe(true);
+    e.state.player = { x: 4, y: 7, facing: "down" };
+    press(e, "confirm");
+    nextScene(e, "lyktan_end", "square");
+    nextScene(e, "square_end", "track");
+    expect(e.mode).toBe("playing");
+    expect(e.state.flags["handedLedger"]).toBe(true);
+    e.state.player = { x: 5, y: 3, facing: "up" };
+    press(e, "confirm");
+    nextScene(e, "track_end", "lane");
+    e.state.player = { x: 5, y: 5, facing: "up" };
+    press(e, "confirm");
+    through(e);
+    expect(e.state.card).toBe("chapter1_end");
+    expect(e.state.flags["keptPromise"]).toBe(false);
+  });
+});

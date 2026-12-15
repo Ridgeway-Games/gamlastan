@@ -1,12 +1,13 @@
 import ui from "../content/ui.json";
 import { playSfx } from "./audio";
 import { getClue } from "./clues";
-import { ACTOR_MOVE_DURATION_MS, FADE_MS, HINT_ASSIST_MS, MOVE_DURATION_MS, TEXT_SPEED_CPS, TILE_SIZE, TOAST_MS } from "./config";
+import { ACTOR_MOVE_DURATION_MS, FADE_MS, HINT_ASSIST_MS, MOVE_DURATION_MS, RACE_MS, TEXT_SPEED_CPS, TILE_SIZE, TOAST_MS } from "./config";
 import { meets } from "./flags";
 import { Input } from "./input";
 import { getMap, hasMap, isSolid, mapIds, propAt, spotAt, triggerAt } from "./maps";
 import { getPalette, PALETTE_NAMES, type PaletteName } from "./palette";
-import { renderBlank, renderTitle, renderWorld, type ActorView, type GlintView } from "./render";
+import { createRace, raceDogs, raceProgress, type Race } from "./race";
+import { renderBlank, renderRace, renderTitle, renderWorld, type ActorView, type GlintView } from "./render";
 import { getScript } from "./scripts";
 import { clearSave, createInitialState, load, save } from "./state";
 import { paginate } from "./text";
@@ -40,6 +41,8 @@ export interface UiSnapshot {
   toast: string | null;
   toastKind: "objective" | "clue";
   card: string | null;
+  /** The race card before the off, and the first two home at the finish. */
+  race: { phase: Race["phase"]; dogs: { trap: number; name: string; note: string; mine: boolean }[]; placed: string[] } | null;
 }
 
 /** Only the debug panel reads this. */
@@ -86,6 +89,9 @@ export class Engine {
   private speaker = "";
   private choice: { options: ChoiceOption[]; cursor: number } | null = null;
   private pick: { def: PickDef; cursor: number; chosen: string[] } | null = null;
+  private race: Race | null = null;
+  /** Scripts still to run, in order, once the current one ends. */
+  private queue: string[] = [];
   /** Time spent in the scene since the last progress, for the vital-clue assist. */
   private idleMs = 0;
   private progressKey = "";
@@ -173,6 +179,17 @@ export class Engine {
       .filter((def) => meets(this.state, def.requires))
       .map((def) => ({ def, x: def.x, y: def.y, facing: def.facing, visible: !def.hidden, fromX: def.x, fromY: def.y, t: null }));
     this.mode = "playing";
+    this.race = null;
+    // A reload carries on from the line that was showing.
+    const at = this.state.at;
+    const def = at ? getScript(at.id) : undefined;
+    if (at && def) {
+      this.queue = [...at.queue];
+      this.run = { id: at.id, def, i: at.i };
+      this.step();
+      return;
+    }
+    this.queue = [];
     const id = this.pickScript(this.map.onEnter);
     if (id) this.startScript(id);
   }
@@ -183,6 +200,7 @@ export class Engine {
     this.state.mapId = map.id;
     this.state.player = { ...map.spawn };
     this.state.card = null;
+    this.state.at = null;
     this.paletteOverride = null;
     this.enterScene();
   }
@@ -205,6 +223,8 @@ export class Engine {
     this.pages = [];
     this.choice = null;
     this.pick = null;
+    this.race = null;
+    this.queue = [];
     this.walk = null;
     this.toast = null;
     this.fade = 0;
@@ -243,6 +263,7 @@ export class Engine {
     const def = getScript(id);
     if (!def) {
       this.run = null;
+      this.state.at = null;
       this.mode = "playing";
       return;
     }
@@ -256,12 +277,34 @@ export class Engine {
     if (run?.def.once && !this.state.seen.includes(run.id)) this.state.seen.push(run.id);
   }
 
-  /** Runs steps until one needs the player or time to pass. */
+  /** Runs steps until one needs the player or time to pass, and notes where the script stands. */
   private step(): void {
+    this.advance();
+    this.state.at = this.run ? { id: this.run.id, i: this.run.i - 1, queue: [...this.queue] } : null;
+  }
+
+  /** The next queued script that still applies, if any. */
+  private nextQueued(): string | undefined {
+    while (this.queue.length) {
+      const id = this.pickScript([this.queue.shift() ?? ""]);
+      if (id) return id;
+    }
+    return undefined;
+  }
+
+  private advance(): void {
     while (this.run) {
       const s = this.run.def.steps[this.run.i];
       if (!s) {
         this.markSeen();
+        const next = this.nextQueued();
+        if (next) {
+          const def = getScript(next);
+          if (def) {
+            this.run = { id: next, def, i: 0 };
+            continue;
+          }
+        }
         this.run = null;
         this.mode = "playing";
         return;
@@ -288,9 +331,18 @@ export class Engine {
         return;
       } else if ("run" in s) {
         const id = this.pickRun(s.run);
-        if (!id) continue;
+        const def = id ? getScript(id) : undefined;
+        if (!id || !def) continue;
         this.markSeen();
-        this.startScript(id);
+        this.run = { id, def, i: 0 };
+      } else if ("runAll" in s) {
+        this.queue = [...s.runAll, ...this.queue];
+        this.run.i = this.run.def.steps.length;
+      } else if ("race" in s) {
+        const race = createRace(s.race, this.state.backed);
+        if (!race) continue;
+        this.race = race;
+        this.mode = "race";
         return;
       } else if ("face" in s) {
         if (s.face.actor === "player") this.state.player.facing = s.face.dir;
@@ -313,8 +365,10 @@ export class Engine {
         const card = s.card;
         this.markSeen();
         this.run = null;
+        this.queue = [];
+        // Saved at once, so a reload during the fade still lands on the card.
+        this.state.card = card;
         this.fadeOut(() => {
-          this.state.card = card;
           this.mode = "card";
         });
         return;
@@ -322,6 +376,7 @@ export class Engine {
         const scene = s.scene;
         this.markSeen();
         this.run = null;
+        this.queue = [];
         this.fadeOut(() => this.gotoScene(scene));
         return;
       }
@@ -341,6 +396,7 @@ export class Engine {
     if (e.leverage) s.leverage += e.leverage;
     if (e.flag) s.flags[e.flag] = true;
     for (const f of e.flags ?? []) s.flags[f] = true;
+    if (e.back !== undefined) s.backed = e.back;
     if (e.count) s.counts[e.count] = (s.counts[e.count] ?? 0) + 1;
     if (e.clue && !s.clues.includes(e.clue)) {
       s.clues.push(e.clue);
@@ -387,6 +443,7 @@ export class Engine {
     else if (this.mode === "dialogue") this.updateDialogue(dt, confirm, actions.includes("cancel"));
     else if (this.mode === "choice") this.updateChoice(actions);
     else if (this.mode === "cutscene") this.updateCutscene(dt);
+    else if (this.mode === "race") this.updateRace(dt, confirm);
     else if (this.mode === "fade") {
       this.fade += dt / FADE_MS;
       if (this.fade >= 1) {
@@ -551,6 +608,8 @@ export class Engine {
         // Nothing shown: the question stays open for another time.
         this.pick = null;
         this.run = null;
+        this.queue = [];
+        this.state.at = null;
         this.mode = "playing";
       }
       return;
@@ -566,6 +625,24 @@ export class Engine {
     this.pick = null;
     this.markSeen();
     this.startScript((answer ? this.pickRun(answer.run) : undefined) ?? k.def.wrong);
+  }
+
+  /** A opens the traps; the dogs run; A again leaves the finish. */
+  private updateRace(dt: number, confirm: boolean): void {
+    const r = this.race;
+    if (!r) {
+      this.step();
+      return;
+    }
+    if (r.phase === "card") {
+      if (confirm) r.phase = "running";
+    } else if (r.phase === "running") {
+      r.t = Math.min(RACE_MS, r.t + dt);
+      if (r.t >= RACE_MS) r.phase = "finish";
+    } else if (confirm) {
+      this.race = null;
+      this.step();
+    }
   }
 
   private updateCutscene(dt: number): void {
@@ -640,6 +717,11 @@ export class Engine {
       toast: this.toast?.text ?? null,
       toastKind: this.toast?.kind ?? "objective",
       card: s.card,
+      race: this.race && {
+        phase: this.race.phase,
+        dogs: raceDogs().map((d) => ({ ...d, mine: d.trap === this.race?.mine })),
+        placed: this.race.phase === "finish" ? this.race.order.slice(0, 2).map((trap) => raceDogs().find((d) => d.trap === trap)?.name ?? "") : [],
+      },
     };
   }
 
@@ -661,6 +743,11 @@ export class Engine {
     const shown = this.mode === "menu" ? this.resumeMode : this.mode;
     if (shown === "title") return renderTitle(ctx, pal, time);
     if (shown === "card") return renderBlank(ctx, pal);
+    const race = this.race;
+    if (shown === "race" && race) {
+      const dogs = raceDogs().map((d) => ({ trap: d.trap, mine: d.trap === race.mine, p: raceProgress(race, d.trap) }));
+      return renderRace(ctx, pal, { dogs, running: race.phase === "running", time });
+    }
     const p = this.state.player;
     let px = p.x * TILE_SIZE, py = p.y * TILE_SIZE;
     if (this.move) {

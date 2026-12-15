@@ -49,7 +49,7 @@ describe("Scene 1: the alley", () => {
     expect(e.mode).toBe("playing");
     expect(e.state.wallet).toBe(340);
     expect(e.state.objective).toBe("Examine the scene");
-    expect(Object.values(e.state.flags)).toEqual(Array(24).fill(false));
+    expect(Object.values(e.state.flags)).toEqual(Array(36).fill(false));
     expect(e.snapshot().toast).toBe("Examine the scene");
   });
 
@@ -163,13 +163,11 @@ describe("Scene 1: the alley", () => {
     expect(e.snapshot().choices).toEqual(["It goes in evidence.", "What’s grateful worth?"]);
   });
 
-  it("reloading during the Coat's exchange lets Ek start it again without repeating the find", () => {
+  it("reloading during the Coat's exchange carries on at the same choice without repeating the find", () => {
     const e = toChoice();
     const again = start();
-    expect(again.mode).toBe("playing");
-    press(again, "confirm");
-    talk(again);
     expect(again.mode).toBe("choice");
+    expect(again.snapshot().choices).toEqual(e.snapshot().choices);
     expect(again.state.notes).toEqual(e.state.notes);
     expect(again.state.seen.filter((id) => id === "body_first")).toHaveLength(1);
   });

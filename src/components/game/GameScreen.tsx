@@ -104,7 +104,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
               className="game-frame"
               style={{ width: SCREEN_WIDTH * scale, height: SCREEN_HEIGHT * scale }}
               onPointerDown={() => {
-                if (ui.mode === "title" || ui.mode === "card") engine.input.press("confirm");
+                if (ui.mode === "title" || ui.mode === "card" || ui.mode === "race") engine.input.press("confirm");
               }}
             >
               <canvas
@@ -133,7 +133,26 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
                     <div className="card-prompt">{card.prompt}</div>
                   </div>
                 )}
-                {inScene && <div className="hud-wallet">{copy.wallet.replace("{n}", String(ui.wallet))}</div>}
+                {ui.scene === "race" && ui.race?.phase === "card" && (
+                  <div className="race-card">
+                    <div className="card-title">{copy.race.title}</div>
+                    {ui.race.dogs.map((dog) => (
+                      <p key={dog.trap} data-mine={dog.mine}>
+                        <span className="choice-cursor">{dog.mine ? ">" : ""}</span>
+                        <span>{dog.trap}</span>
+                        <span>{dog.name}</span>
+                      </p>
+                    ))}
+                    <div className="card-prompt">{copy.race.start}</div>
+                  </div>
+                )}
+                {ui.scene === "race" && ui.race?.phase === "finish" && (
+                  <div className="race-result" role="status">
+                    {ui.race.placed.map((name, place) => <p key={name}>{copy.race.places[place]} {name}</p>)}
+                    <div className="card-prompt">{copy.race.done}</div>
+                  </div>
+                )}
+                {inScene && ui.scene !== "race" && <div className="hud-wallet">{copy.wallet.replace("{n}", String(ui.wallet))}</div>}
                 {inScene && ui.toast && (
                   <div className="hud-toast" role="status">
                     <strong>{ui.toastKind === "clue" ? copy.newClue : copy.newObjective}</strong>

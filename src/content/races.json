@@ -1,0 +1,24 @@
+{
+  "dogs": [
+    { "trap": 1, "name": "Tin Soldier", "note": "favourite" },
+    { "trap": 2, "name": "Grey Alibi", "note": "even money" },
+    { "trap": 3, "name": "Last Krona", "note": "long odds" },
+    { "trap": 4, "name": "Hard Winter", "note": "" },
+    { "trap": 5, "name": "Midnight Sun", "note": "" },
+    { "trap": 6, "name": "Cold Comfort", "note": "" }
+  ],
+  "races": {
+    "taster1": {
+      "mine": "backed",
+      "order": [6, "mine", 4, 1, 2, 3, 5],
+      "gaps": [0, 0.006, 0.05, 0.08, 0.11, 0.15],
+      "pace": {}
+    },
+    "taster2": {
+      "mine": 5,
+      "order": [5, 4, 6, 3, 2, 1],
+      "gaps": [0, 0.07, 0.09, 0.12, 0.16, 0.2],
+      "pace": { "5": 1.9, "1": 0.75, "2": 0.8 }
+    }
+  }
+}

@@ -8,6 +8,7 @@ export const GROUND = {
   VOID: 5,
   FLOOR: 6,
   RUG: 7,
+  SAND: 8,
 } as const;
 
 /** Object tile ids used in map "objects" layers (0 = empty). */
@@ -40,4 +41,10 @@ export const OBJECT = {
   ODDS_BOARD: 26,
   BARREL: 27,
   STATUE: 28,
+  STAND: 29,
+  TOTE: 30,
+  RAIL: 31,
+  TRAP: 32,
+  BICYCLE: 33,
+  WASHING: 34,
 } as const;

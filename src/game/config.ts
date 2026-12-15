@@ -29,3 +29,9 @@ export const GLOW_COVERAGE = 0.5;
 export const HINT_ASSIST_MS = 25000;
 /** Most clues listed at once when picking from the notebook. */
 export const PICK_ROWS = 6;
+/** How long the dogs run, in milliseconds. */
+export const RACE_MS = 8000;
+/** The dog track seen from above: centre line of the oval, in screen pixels. */
+export const RACE_TRACK = { x0: 44, x1: 116, yTop: 46, yBottom: 102, laneGap: 4, startX: 58, finishX: 106, halfWidth: 13 };
+/** How far a dog drifts ahead of or behind its pace mid-race, as a fraction of the lap. */
+export const RACE_WOBBLE = 0.012;

@@ -10,8 +10,11 @@
 - [x] BAR sign and barrel by the barkeep, betting board by the lit window, Berg before the body, the Coat drawn beside a table like the drinker.
 - [ ] Sean to edit or approve the drafted lines for the finds, coffee, clues, deductions and Astrid's evidence moment.
 - [x] Scene 4, Köpmantorget — the Coat at noon, paid and kept routes, placeholder end card.
-- [ ] Lyktan's "Move on" leading into Köpmantorget (proposed, waiting on Sean); until then Scene 4 is reached from the debug panel.
-- [ ] Splash image for Köpmantorget and the splash screen itself — waiting on Sean's image.
-- [ ] Scene 5, epilogue and final card.
 - [ ] Play all four routes end to end.
 - [ ] Remove the provisioned Cloud project — requires the owner's Settings action.
+- [x] Lyktan's "Move on." leads into Köpmantorget.
+- [x] Scene 5, Betongvallen — Roos, the tote board, two fixed dog races, betting from the wallet or on the book.
+- [x] Scene 6, Trångsund — Astrid at dusk, the second book, end-of-chapter card.
+- [x] Reloading resumes a conversation at the same line.
+- [ ] Splash images for Köpmantorget, Betongvallen and Trångsund, and the splash screen itself — waiting on Sean's images.
+- [ ] lane_promised_afraid can never play (promise and threat are on different routes) — waiting on Sean's call.

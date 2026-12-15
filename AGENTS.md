@@ -44,3 +44,6 @@ use the editor.
 - Sitting actors are ordinary one-tile sprites placed beside a table tile, as the drinker is; no furniture is drawn inside a character's tile. Why: the figure must read as a person at a table.
 - Lettering on wall signs and boards is pixel rows in src/content/signs.json drawn by render's drawSign. Why: sign wording stays content.
 - Travel between scenes is content: door spots and triggers run choice scripts whose options run "scene" steps; a revisited scene changes through actor and prop "requires", and progress gates are script conditions. Why: going back for missed clues needs no engine code.
+- A script's "run" list hands over to the first script that applies; "runAll" queues every listed script that applies, in order. Why: doors and deductions rely on first-match, scenes with optional asides need all.
+- Races are a "race" script step; dogs and per-race result tables live in src/content/races.json, the maths in src/game/race.ts. Why: results can be randomised later without touching scripts.
+- The save records the script step on show (state.at) and a reload resumes there; a card is saved the moment its step runs. Why: payments and hidden changes must never repeat by replaying a conversation.

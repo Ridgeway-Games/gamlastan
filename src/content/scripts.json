@@ -1282,7 +1282,7 @@
     ],
     "steps": [
       {
-        "say": "The day goes grey. Then dark."
+        "say": "Noon is close. Köpmantorget is ten minutes away."
       },
       {
         "card": "lyktan_end"
@@ -1865,6 +1865,892 @@
       },
       {
         "card": "square_end"
+      }
+    ]
+  },
+  "track_intro": {
+    "once": true,
+    "steps": [
+      {
+        "say": "Betongvallen, mid-afternoon. The floodlights are on, because nobody comes here for daylight."
+      },
+      {
+        "say": "Concrete stands, a tin roof, six steel traps. The dogs shiver like clerks."
+      },
+      {
+        "say": "A man in a camel coat watches Ek climb the steps. He has been expecting someone."
+      },
+      {
+        "do": {
+          "flag": "reachedTrack"
+        }
+      }
+    ]
+  },
+  "track_roos": {
+    "steps": [
+      {
+        "say": "You’ll be Ek. The man in the coat said you’d come.",
+        "who": "ROOS"
+      },
+      {
+        "say": "I didn’t come for the dogs.",
+        "who": "EK"
+      },
+      {
+        "say": "Nobody does. Most of them are lying.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Race six, last Thursday. Two thousand on Hard Winter.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Nobody backs Hard Winter. I remember the ones who do.",
+        "who": "ROOS"
+      },
+      {
+        "say": "I remember it too. Every krona.",
+        "who": "EK"
+      },
+      {
+        "choice": [
+          {
+            "label": "Ask about the page.",
+            "run": "track_page"
+          },
+          {
+            "label": "Look at the board.",
+            "run": "track_board"
+          }
+        ]
+      }
+    ]
+  },
+  "track_board": {
+    "steps": [
+      {
+        "say": "Chalk on slate. Stakes by initial, never by name."
+      },
+      {
+        "say": "The letters lean the same way as the ones on Wahl’s page."
+      },
+      {
+        "say": "Same hand. Or the same habit.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "clue": "tote_initials"
+        }
+      },
+      {
+        "run": "track_page"
+      }
+    ]
+  },
+  "track_page": {
+    "steps": [
+      {
+        "run": [
+          "track_page_kept",
+          "track_page_handed"
+        ]
+      }
+    ]
+  },
+  "track_page_kept": {
+    "requires": [
+      "keptLedger"
+    ],
+    "steps": [
+      {
+        "say": "Does this mean anything to you?",
+        "who": "EK"
+      },
+      {
+        "say": "Roos doesn’t take it. He reads it at arm’s length, the way people read bills."
+      },
+      {
+        "say": "Put that away. Not here.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Somebody’s hand, somebody’s round. I know a Friday book when I see one.",
+        "who": "ROOS"
+      },
+      {
+        "run": "track_roos_book"
+      }
+    ]
+  },
+  "track_page_handed": {
+    "requires": [
+      "handedLedger"
+    ],
+    "steps": [
+      {
+        "say": "I had a page. Initials, amounts, a Friday date.",
+        "who": "EK"
+      },
+      {
+        "say": "Roos’s face doesn’t move. That tells Ek more than a word would."
+      },
+      {
+        "say": "Then you had a Friday book. And now you don’t, which is probably healthy.",
+        "who": "ROOS"
+      },
+      {
+        "run": "track_roos_book"
+      }
+    ]
+  },
+  "track_roos_book": {
+    "steps": [
+      {
+        "say": "Fridays, a man did the round. Bars, barbers, a tobacconist. Collected, counted, brought it here.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Nils Wahl. Six years, never short by a krona.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Lyktan was a stop.",
+        "who": "EK"
+      },
+      {
+        "say": "I don’t know bars. I know numbers.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Tuesday he asked to see the track’s books. I said no.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Wednesday night he’s in a gutter.",
+        "who": "ROOS"
+      },
+      {
+        "do": {
+          "clue": "friday_round",
+          "flag": "knowsFridayRound",
+          "objective": "Find Astrid. Ask what she paid Wahl"
+        }
+      },
+      {
+        "run": "track_bet_offer"
+      }
+    ]
+  },
+  "track_bet_offer": {
+    "steps": [
+      {
+        "say": "Race one in five minutes. Wet sand, six dogs. A man like you needs something to hold his breath for.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Three I’d look at. Twenty kronor, the minimum.",
+        "who": "ROOS"
+      },
+      {
+        "choice": [
+          {
+            "label": "Last Krona. Long odds.",
+            "run": "track_pick_krona",
+            "requires": [
+              "wallet>=20"
+            ]
+          },
+          {
+            "label": "Grey Alibi. Even money.",
+            "run": "track_pick_alibi",
+            "requires": [
+              "wallet>=20"
+            ]
+          },
+          {
+            "label": "Tin Soldier. The favourite.",
+            "run": "track_pick_soldier",
+            "requires": [
+              "wallet>=20"
+            ]
+          },
+          {
+            "label": "Not today.",
+            "run": "track_pass"
+          }
+        ]
+      }
+    ]
+  },
+  "track_pick_krona": {
+    "steps": [
+      {
+        "say": "Last Krona. The name’s honest at least.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "wallet": -20,
+          "flag": "betPlaced",
+          "back": 3
+        }
+      },
+      {
+        "run": "track_race1"
+      }
+    ]
+  },
+  "track_pick_alibi": {
+    "steps": [
+      {
+        "say": "Grey Alibi. I know the type.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "wallet": -20,
+          "flag": "betPlaced",
+          "back": 2
+        }
+      },
+      {
+        "run": "track_race1"
+      }
+    ]
+  },
+  "track_pick_soldier": {
+    "steps": [
+      {
+        "say": "Tin Soldier. Somebody has to be sensible.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "wallet": -20,
+          "flag": "betPlaced",
+          "back": 1
+        }
+      },
+      {
+        "run": "track_race1"
+      }
+    ]
+  },
+  "track_pass": {
+    "steps": [
+      {
+        "say": "Not today.",
+        "who": "EK"
+      },
+      {
+        "say": "Everyone says that on the first visit.",
+        "who": "ROOS"
+      },
+      {
+        "run": "track_roos_close"
+      }
+    ]
+  },
+  "track_race1": {
+    "steps": [
+      {
+        "say": "The traps bang open. Six shapes tear down the wet sand."
+      },
+      {
+        "race": "taster1"
+      },
+      {
+        "say": "Neck and neck at the last bend. Ek is on his toes without knowing it."
+      },
+      {
+        "say": "Over the line by a nose. Not his."
+      },
+      {
+        "say": "A nose. It’s always a nose.",
+        "who": "EK"
+      },
+      {
+        "say": "Closest feeling to winning there is. Without the money.",
+        "who": "ROOS"
+      },
+      {
+        "do": {
+          "flag": "lostRace1",
+          "note": "Lost twenty kronor by a nose. It felt like losing a good deal more."
+        }
+      },
+      {
+        "run": "track_again"
+      }
+    ]
+  },
+  "track_again": {
+    "steps": [
+      {
+        "say": "Race two. The favourites are cooked and the rest are hungry.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Fifty. Your own, or on the book.",
+        "who": "ROOS"
+      },
+      {
+        "choice": [
+          {
+            "label": "Fifty, my own.",
+            "run": "track_again_own",
+            "requires": [
+              "wallet>=50"
+            ]
+          },
+          {
+            "label": "Fifty, on the book.",
+            "run": "track_again_book"
+          },
+          {
+            "label": "I’m done.",
+            "run": "track_done"
+          }
+        ]
+      }
+    ]
+  },
+  "track_again_own": {
+    "steps": [
+      {
+        "say": "Fifty. Pick me one, Roos.",
+        "who": "EK"
+      },
+      {
+        "say": "Midnight Sun. Number five. Don’t ask why.",
+        "who": "ROOS"
+      },
+      {
+        "do": {
+          "wallet": -50,
+          "flag": "betPlaced2"
+        }
+      },
+      {
+        "run": "track_race2"
+      }
+    ]
+  },
+  "track_again_book": {
+    "steps": [
+      {
+        "say": "On the book. Pick me one.",
+        "who": "EK"
+      },
+      {
+        "say": "Midnight Sun. Number five. Don’t ask why.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Pay when you can. I never ask twice.",
+        "who": "ROOS"
+      },
+      {
+        "do": {
+          "leverage": 1,
+          "flags": [
+            "betPlaced2",
+            "tookRoosCredit"
+          ]
+        }
+      },
+      {
+        "run": "track_race2"
+      }
+    ]
+  },
+  "track_done": {
+    "steps": [
+      {
+        "say": "I’m done.",
+        "who": "EK"
+      },
+      {
+        "say": "They say that too.",
+        "who": "ROOS"
+      },
+      {
+        "run": "track_roos_close"
+      }
+    ]
+  },
+  "track_race2": {
+    "steps": [
+      {
+        "say": "The traps bang open. The favourites fade at the second bend."
+      },
+      {
+        "race": "taster2"
+      },
+      {
+        "say": "Number five comes from nowhere and runs the rest into the sand."
+      },
+      {
+        "say": "That’s mine.",
+        "who": "EK"
+      },
+      {
+        "say": "That’s yours.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Don’t get used to the feeling.",
+        "who": "ROOS"
+      },
+      {
+        "run": [
+          "track_win_own",
+          "track_win_book"
+        ]
+      }
+    ]
+  },
+  "track_win_own": {
+    "requires": [
+      "betPlaced2",
+      "!tookRoosCredit"
+    ],
+    "steps": [
+      {
+        "do": {
+          "wallet": 125,
+          "flag": "wonRace2"
+        }
+      },
+      {
+        "say": "Seventy-five up. Don’t get used to it.",
+        "who": "EK"
+      },
+      {
+        "run": "track_roos_close"
+      }
+    ]
+  },
+  "track_win_book": {
+    "requires": [
+      "tookRoosCredit"
+    ],
+    "steps": [
+      {
+        "do": {
+          "wallet": 75,
+          "flag": "wonRace2"
+        }
+      },
+      {
+        "say": "Stake off the top. Seventy-five clear.",
+        "who": "ROOS"
+      },
+      {
+        "say": "You took my credit, Ek. I remember who does.",
+        "who": "ROOS"
+      },
+      {
+        "run": "track_roos_close"
+      }
+    ]
+  },
+  "track_roos_close": {
+    "steps": [
+      {
+        "say": "Go and find the woman at Lyktan. Whatever she paid him, she paid it every Friday.",
+        "who": "ROOS"
+      },
+      {
+        "say": "And Ek. The man in the coat doesn’t work for me.",
+        "who": "ROOS"
+      },
+      {
+        "say": "Who does he work for?",
+        "who": "EK"
+      },
+      {
+        "say": "Someone who doesn’t come to the track any more.",
+        "who": "ROOS"
+      },
+      {
+        "do": {
+          "flag": "leftTrack",
+          "note": "Wahl ran a Friday round for the track. Somebody wanted his book more than they wanted him."
+        }
+      },
+      {
+        "card": "track_end"
+      }
+    ]
+  },
+  "bark_tote": {
+    "steps": [
+      {
+        "say": "Chalk on slate. Stakes by initial, never by name."
+      },
+      {
+        "do": {
+          "clue": "tote_initials"
+        }
+      }
+    ]
+  },
+  "bark_traps": {
+    "steps": [
+      {
+        "say": "Steel traps, painted green a long time ago. Nobody wants to be in one."
+      }
+    ]
+  },
+  "bark_stand": {
+    "steps": [
+      {
+        "say": "Concrete tiers under a tin roof. Rain on tin sounds like applause."
+      }
+    ]
+  },
+  "bark_rail": {
+    "steps": [
+      {
+        "say": "A white rail, scuffed by thousands of hands that wanted something."
+      }
+    ]
+  },
+  "lane_intro": {
+    "once": true,
+    "steps": [
+      {
+        "say": "Trångsund, dusk. A lane so narrow the rain falls in single file."
+      },
+      {
+        "say": "The lamps come on one at a time, as if somebody is counting."
+      },
+      {
+        "do": {
+          "flag": "reachedLane"
+        }
+      }
+    ]
+  },
+  "lane_promised": {
+    "requires": [
+      "promisedAstrid"
+    ],
+    "steps": [
+      {
+        "say": "You came. I wasn’t sure you would.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "I said I would.",
+        "who": "EK"
+      },
+      {
+        "say": "People say.",
+        "who": "ASTRID"
+      },
+      {
+        "do": {
+          "integrity": 1,
+          "flag": "keptPromise"
+        }
+      },
+      {
+        "runAll": [
+          "lane_promised_afraid",
+          "lane_talk"
+        ]
+      }
+    ]
+  },
+  "lane_promised_afraid": {
+    "requires": [
+      "threatenedAstrid"
+    ],
+    "steps": [
+      {
+        "say": "This morning you frightened me for a man in a coat.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Tonight you ask me nicely. I haven’t decided which one is you.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Neither have I.",
+        "who": "EK"
+      }
+    ]
+  },
+  "lane_cold": {
+    "requires": [
+      "!promisedAstrid"
+    ],
+    "steps": [
+      {
+        "say": "You shouldn’t be here, Detective. I said not the station. I meant nowhere.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "You walk home this way. I waited.",
+        "who": "EK"
+      },
+      {
+        "say": "That’s not a comfort.",
+        "who": "ASTRID"
+      },
+      {
+        "runAll": [
+          "lane_cold_spared",
+          "lane_talk"
+        ]
+      }
+    ]
+  },
+  "lane_cold_spared": {
+    "requires": [
+      "coatWatching"
+    ],
+    "steps": [
+      {
+        "say": "You sent him away this morning. I haven’t forgotten that.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Five minutes. Don’t make me regret it.",
+        "who": "ASTRID"
+      }
+    ]
+  },
+  "lane_talk": {
+    "steps": [
+      {
+        "say": "Wahl ran the Friday round for Betongvallen. Bars, barbers, a tobacconist.",
+        "who": "EK"
+      },
+      {
+        "say": "You’ve been to the track.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Roos says he was never short by a krona.",
+        "who": "EK"
+      },
+      {
+        "say": "He wasn’t. Not once.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Every Friday, before we opened. An envelope under the back table. Four hundred.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "For what?",
+        "who": "EK"
+      },
+      {
+        "say": "My brother’s debt. The dogs ate him, then he left me holding the bill.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Nils sat at the back and drank what I gave him. I never charged him.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "It felt like the only thing I could take back.",
+        "who": "ASTRID"
+      },
+      {
+        "choice": [
+          {
+            "label": "You’re not in trouble. Not with me.",
+            "run": "lane_gentle"
+          },
+          {
+            "label": "What did he find?",
+            "run": "lane_hard"
+          }
+        ]
+      }
+    ]
+  },
+  "lane_gentle": {
+    "steps": [
+      {
+        "say": "You’re not in trouble. Not with me.",
+        "who": "EK"
+      },
+      {
+        "say": "He said that too. Wednesday night.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "He’d found something in the round that wasn’t his to find. Somebody was skimming, and he’d been writing down the real figures.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Two books. The one he carried, and the one he kept.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "He was going to take it to someone he trusted. He didn’t get the chance.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Someone like me?",
+        "who": "EK"
+      },
+      {
+        "say": "Someone who couldn’t be bought. He didn’t say who.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "A policeman came by on Wednesday afternoon, before any of this. Thin, careful with his hat. He wrote everything down.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "He asked for Wahl by name. Then he asked for me.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "What did you tell him?",
+        "who": "EK"
+      },
+      {
+        "say": "Nothing. Is that the same as the truth?",
+        "who": "ASTRID"
+      },
+      {
+        "do": {
+          "clue": "second_book",
+          "flags": [
+            "astridOpened",
+            "policemanAsked"
+          ],
+          "objective": "Find Wahl’s real book",
+          "note": "Wahl kept two books. Astrid says a policeman asked about him on Wednesday, before he was dead. Thin. Careful. Wrote everything down."
+        }
+      },
+      {
+        "run": "lane_close"
+      }
+    ]
+  },
+  "lane_hard": {
+    "steps": [
+      {
+        "say": "What did he find? Don’t give me the weather, Miss Lind.",
+        "who": "EK"
+      },
+      {
+        "say": "...You sound like the coat.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Somebody was skimming the round. He kept the real figures in a second book. The one he carried wasn’t it.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "That’s all. Please. That’s all I have.",
+        "who": "ASTRID"
+      },
+      {
+        "do": {
+          "clue": "second_book",
+          "flag": "astridOpened",
+          "objective": "Find Wahl’s real book",
+          "note": "Pushed her. She gave me what she had and no more. I’m not proud of how fast it worked."
+        }
+      },
+      {
+        "run": "lane_close"
+      }
+    ]
+  },
+  "lane_close": {
+    "steps": [
+      {
+        "say": "Go. Not that way. Somebody walks the lane at this hour.",
+        "who": "ASTRID"
+      },
+      {
+        "say": "Footsteps at the far end. Unhurried. A man with nowhere to be late for."
+      },
+      {
+        "runAll": [
+          "lane_close_handed",
+          "lane_close_kept",
+          "lane_end"
+        ]
+      }
+    ]
+  },
+  "lane_close_handed": {
+    "requires": [
+      "handedLedger"
+    ],
+    "steps": [
+      {
+        "say": "I gave the copy away at noon. Now he knows exactly what he doesn’t have.",
+        "who": "EK"
+      },
+      {
+        "say": "Somewhere in this city is a book worth more than a man’s life. Ek has handed over the wrong one."
+      }
+    ]
+  },
+  "lane_close_kept": {
+    "requires": [
+      "keptLedger"
+    ],
+    "steps": [
+      {
+        "say": "The copy is in my coat. That makes me its keeper, or the next thing it kills.",
+        "who": "EK"
+      },
+      {
+        "say": "Somewhere in this city is a book worth more than a man’s life. Ek is carrying the wrong one."
+      }
+    ]
+  },
+  "lane_end": {
+    "steps": [
+      {
+        "say": "The lamp goes out behind him. Nobody counted that one."
+      },
+      {
+        "card": "chapter1_end"
+      }
+    ]
+  },
+  "bark_lane_lamp": {
+    "steps": [
+      {
+        "say": "The lamp gives light to about three cobbles. It’s generous with those."
+      }
+    ]
+  },
+  "bark_lane_wall": {
+    "steps": [
+      {
+        "say": "Plaster, damp and old. The lane is narrow enough to hear a neighbour think."
+      }
+    ]
+  },
+  "bark_lane_bicycle": {
+    "steps": [
+      {
+        "say": "A bicycle, chained to a drainpipe. Nobody’s stealing it tonight."
+      }
+    ]
+  },
+  "bark_lane_washing": {
+    "steps": [
+      {
+        "say": "Shirts on a line, sodden. Somebody gave up on the rain days ago."
       }
     ]
   }

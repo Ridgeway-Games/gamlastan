@@ -26,5 +26,17 @@
   "wahl_fridays": {
     "name": "Fridays",
     "text": "Wahl came to Lyktan every Friday. Back table. Never paid for a drink."
+  },
+  "tote_initials": {
+    "name": "Tote board",
+    "text": "Betongvallen writes stakes by initial, not name. The same habit as Wahl’s page."
+  },
+  "friday_round": {
+    "name": "The Friday round",
+    "text": "Wahl collected for the track every Friday: bars, barbers, a tobacconist. The page was his book."
+  },
+  "second_book": {
+    "name": "The second book",
+    "text": "Wahl kept the real figures in a second book. The page is only his working copy. Somebody wants the real one more than they wanted him."
   }
 }

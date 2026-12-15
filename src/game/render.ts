@@ -1,5 +1,5 @@
 import {
-  FLICKER_MS, FLICKER_PERIOD_MS, GLOW_COVERAGE, RAIN_DROPS, RAIN_SPEED,
+  FLICKER_MS, FLICKER_PERIOD_MS, GLOW_COVERAGE, RACE_TRACK, RAIN_DROPS, RAIN_SPEED,
   SCREEN_HEIGHT as H, SCREEN_WIDTH as W, TILE_SIZE as T,
 } from "./config";
 import signs from "../content/signs.json";
@@ -53,6 +53,11 @@ function drawCobbles(ctx: Ctx, pal: Palette, px: number, py: number, tx: number,
 
 function drawGround(ctx: Ctx, pal: Palette, id: number, px: number, py: number, tx: number, ty: number, t: number) {
   if (id === GROUND.VOID) return rect(ctx, pal, "ink", px, py, T, T);
+  if (id === GROUND.SAND) {
+    rect(ctx, pal, "chalk", px, py, T, T);
+    for (let i = 0; i < 6; i++) rect(ctx, pal, "stone", px + Math.floor(hash(tx, ty, i) * 15), py + Math.floor(hash(ty, i, tx) * 15), 1, 1);
+    return;
+  }
   if (id === GROUND.FLOOR || id === GROUND.RUG) {
     rect(ctx, pal, "earth_mid", px, py, T, T);
     for (let x = 0; x < T; x += 4) {
@@ -281,6 +286,35 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
     rect(ctx, pal, "stone", px + 3, py + 11, 10, 1);
     return;
   }
+  if (id === OBJECT.STAND || id === OBJECT.TOTE) {
+    // Concrete tiers under a tin roof.
+    rect(ctx, pal, "shadow", px, py, T, T);
+    rect(ctx, pal, "ink", px, py, T, 3);
+    for (let y = 6; y < T; y += 4) rect(ctx, pal, "stone", px, py + y, T, 1);
+    if (id === OBJECT.TOTE) {
+      rect(ctx, pal, "ink", px + 1, py + 3, 14, 11);
+      for (let r = 0; r < 3; r++) {
+        rect(ctx, pal, "chalk", px + 3, py + 5 + r * 3, 2, 1);
+        rect(ctx, pal, "stone", px + 7, py + 5 + r * 3, 3 + (r % 2) * 2, 1);
+      }
+    }
+    return;
+  }
+  if (id === OBJECT.RAIL) {
+    rect(ctx, pal, "ink", px + 3, py + 8, 1, 6);
+    rect(ctx, pal, "ink", px + 12, py + 8, 1, 6);
+    rect(ctx, pal, "paper", px, py + 6, T, 2);
+    rect(ctx, pal, "stone", px, py + 8, T, 1);
+    return;
+  }
+  if (id === OBJECT.TRAP) {
+    rect(ctx, pal, "ink", px + 1, py + 1, 14, 14);
+    rect(ctx, pal, "grass_mid", px + 2, py + 2, 12, 12);
+    rect(ctx, pal, "shadow", px + 4, py + 5, 8, 9);
+    for (let x = 5; x < 12; x += 2) rect(ctx, pal, "stone", px + x, py + 5, 1, 9);
+    rect(ctx, pal, "chalk", px + 7, py + 2, 2, 2);
+    return;
+  }
   if (id === OBJECT.STATUE) {
     // Plinth, with a rider and lance above it.
     rect(ctx, pal, "ink", px + 1, py + 14, 14, 2);
@@ -360,6 +394,24 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
       rect(ctx, pal, "ink", px + 1, py, 14, T);
       rect(ctx, pal, "clay", px + 2, py + 1, 12, 1);
       drawSign(ctx, pal, px, py, "odds");
+      break;
+    case OBJECT.BICYCLE:
+      for (const x of [2, 9]) {
+        rect(ctx, pal, "ink", px + x, py + 8, 5, 5);
+        rect(ctx, pal, "earth_mid", px + x + 1, py + 9, 3, 3);
+      }
+      rect(ctx, pal, "stone", px + 4, py + 6, 8, 1);
+      rect(ctx, pal, "stone", px + 6, py + 6, 1, 5);
+      rect(ctx, pal, "stone", px + 11, py + 4, 1, 6);
+      rect(ctx, pal, "stone", px + 10, py + 4, 3, 1);
+      rect(ctx, pal, "ink", px + 4, py + 5, 3, 1);
+      break;
+    case OBJECT.WASHING:
+      rect(ctx, pal, "ink", px, py + 3, T, 1);
+      rect(ctx, pal, "chalk", px + 2, py + 4, 5, 7);
+      rect(ctx, pal, "stone", px + 2, py + 10, 5, 1);
+      rect(ctx, pal, "sky", px + 9, py + 4, 5, 6);
+      rect(ctx, pal, "stone", px + 9, py + 9, 5, 1);
       break;
     case OBJECT.LAMP:
       rect(ctx, pal, "ink", px + 7, py + 1, 2, 3);
@@ -580,6 +632,98 @@ export function renderWorld(ctx: Ctx, v: RenderView) {
     drawCharacter(ctx, pal, a.px - camX, a.py - camY, a.facing, a.sprite, a.stepping);
   if (map.rain) drawRain(ctx, pal, v.time);
   drawFade(ctx, pal, v.fade);
+}
+
+// ---- The dog track ----
+
+export interface RaceView {
+  /** Each dog's trap, whether Ek backed it, and how far round the lap it is (0 to 1). */
+  dogs: { trap: number; mine: boolean; p: number }[];
+  running: boolean;
+  time: number;
+}
+
+const TRACK_ROLES: ColorRole[] = ["ink", "shadow", "stone", "chalk", "paper", "grass_dark", "grass_mid"];
+let trackPixels: Uint8Array | null = null;
+
+/** The oval from above, worked out once: stands, rails, sand and infield as role indexes. */
+function trackMap(): Uint8Array {
+  if (trackPixels) return trackPixels;
+  const k = RACE_TRACK;
+  const cy = (k.yTop + k.yBottom) / 2, r = (k.yBottom - k.yTop) / 2;
+  const px = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const nx = Math.max(k.x0, Math.min(k.x1, x));
+      const d = Math.hypot(x - nx, y - cy);
+      const band = Math.abs(d - r);
+      let role = 0;
+      if (band <= k.halfWidth) role = hash(x, y) < 0.07 ? 2 : 3;
+      else if (band <= k.halfWidth + 1) role = 4;
+      else if (d < r) role = hash(x, y) < 0.12 ? 6 : 5;
+      else if (y < cy - r - k.halfWidth - 4) role = y % 6 < 2 ? 1 : hash(x >> 1, y >> 1) < 0.3 ? 2 : 0;
+      px[y * W + x] = role;
+    }
+  trackPixels = px;
+  return px;
+}
+
+/** Where a dog is, a fraction of the lap from the traps, in a lane offset from the centre line. */
+function trackPoint(p: number, lane: number): { x: number; y: number; dir: Direction } {
+  const k = RACE_TRACK;
+  const cy = (k.yTop + k.yBottom) / 2, r = (k.yBottom - k.yTop) / 2;
+  const first = k.x1 - k.startX, bend = Math.PI * r, back = k.x1 - k.x0, home = k.finishX - k.x0;
+  let d = p * (first + bend + back + bend + home);
+  if (d < first) return { x: k.startX + d, y: k.yBottom + lane, dir: "right" };
+  d -= first;
+  if (d < bend) {
+    const a = d / r;
+    return { x: k.x1 + (r + lane) * Math.sin(a), y: cy + (r + lane) * Math.cos(a), dir: "up" };
+  }
+  d -= bend;
+  if (d < back) return { x: k.x1 - d, y: k.yTop - lane, dir: "left" };
+  d -= back;
+  if (d < bend) {
+    const a = d / r;
+    return { x: k.x0 - (r + lane) * Math.sin(a), y: cy - (r + lane) * Math.cos(a), dir: "down" };
+  }
+  return { x: k.x0 + (d - bend), y: k.yBottom + lane, dir: "right" };
+}
+
+export function renderRace(ctx: Ctx, pal: Palette, v: RaceView) {
+  const k = RACE_TRACK;
+  const px = trackMap();
+  for (let y = 0; y < H; y++) {
+    let start = 0;
+    for (let x = 1; x <= W; x++) {
+      if (x < W && px[y * W + x] === px[y * W + start]) continue;
+      rect(ctx, pal, TRACK_ROLES[px[y * W + start] ?? 0] ?? "ink", start, y, x - start, 1);
+      start = x;
+    }
+  }
+  // The line, then the traps.
+  for (let y = k.yBottom - k.halfWidth; y <= k.yBottom + k.halfWidth; y++)
+    rect(ctx, pal, y % 2 ? "ink" : "paper", k.finishX, y, 1, 1);
+  const lanes = v.dogs.length;
+  rect(ctx, pal, "ink", k.startX - 9, k.yBottom - k.halfWidth, 8, k.halfWidth * 2 + 1);
+  v.dogs.forEach((_, i) => rect(ctx, pal, "stone", k.startX - 8, k.yBottom + (i - (lanes - 1) / 2) * k.laneGap - 1, 6, 2));
+  v.dogs.forEach((dog, i) => {
+    const at = trackPoint(dog.p, (i - (lanes - 1) / 2) * k.laneGap);
+    const x = Math.round(at.x), y = Math.round(at.y);
+    const stride = v.running && Math.floor(v.time / 90 + dog.trap) % 2 === 0 ? 1 : 0;
+    const across = at.dir === "left" || at.dir === "right";
+    const sign = at.dir === "right" || at.dir === "down" ? 1 : -1;
+    // Nose at the point; body trails behind it.
+    if (across) {
+      rect(ctx, pal, "ink", Math.min(x, x - sign * (6 + stride)), y - 1, 7 + stride, 3);
+      rect(ctx, pal, dog.mine ? "paper" : "stone", Math.min(x - sign * 2, x - sign * 4), y - 1, 3, 2);
+      if (dog.mine) rect(ctx, pal, "ink", x - sign * 3, y - 4, 1, 2);
+    } else {
+      rect(ctx, pal, "ink", x - 1, Math.min(y, y - sign * (6 + stride)), 3, 7 + stride);
+      rect(ctx, pal, dog.mine ? "paper" : "stone", x - 1, Math.min(y - sign * 2, y - sign * 4), 2, 3);
+      if (dog.mine) rect(ctx, pal, "ink", x - 4, y - sign * 3, 2, 1);
+    }
+  });
 }
 
 export function renderBlank(ctx: Ctx, pal: Palette) {
