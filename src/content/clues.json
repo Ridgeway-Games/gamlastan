@@ -1,7 +1,7 @@
 {
   "ledger": {
     "name": "Wahl’s page",
-    "text": "Initials, amounts, a Friday date. One row ends in a word: Lyktan."
+    "text": "Initials, amounts, a Friday date. One word still visible: Lyktan."
   },
   "wallet_gone": {
     "name": "Missing wallet",
