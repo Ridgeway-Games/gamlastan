@@ -39,4 +39,5 @@ export const OBJECT = {
   BAR_SIGN: 25,
   ODDS_BOARD: 26,
   BARREL: 27,
+  STATUE: 28,
 } as const;

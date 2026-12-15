@@ -21,7 +21,10 @@
     "astridAdmitted",
     "astridShut",
     "lookCloser",
-    "backInAlley"
+    "backInAlley",
+    "askedCD",
+    "handedLedger",
+    "toldToTrack"
   ],
   "counts": [
     "ekHintsSeen"

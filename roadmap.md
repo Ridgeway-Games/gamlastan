@@ -9,7 +9,9 @@
 - [x] Quiet moments about Ek (landlord's note, betting slip, barkeep, shop window) with the hidden ekHintsSeen count; constable removed.
 - [x] BAR sign and barrel by the barkeep, betting board by the lit window, Berg before the body, the Coat drawn beside a table like the drinker.
 - [ ] Sean to edit or approve the drafted lines for the finds, coffee, clues, deductions and Astrid's evidence moment.
-- [ ] Scene 4, Trångsund.
+- [x] Scene 4, Köpmantorget — the Coat at noon, paid and kept routes, placeholder end card.
+- [ ] Lyktan's "Move on" leading into Köpmantorget (proposed, waiting on Sean); until then Scene 4 is reached from the debug panel.
+- [ ] Splash image for Köpmantorget and the splash screen itself — waiting on Sean's image.
 - [ ] Scene 5, epilogue and final card.
 - [ ] Play all four routes end to end.
 - [ ] Remove the provisioned Cloud project — requires the owner's Settings action.

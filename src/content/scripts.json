@@ -1602,5 +1602,270 @@
         }
       }
     ]
+  },
+  "square_intro": {
+    "steps": [
+      {
+        "say": "Köpmantorget, noon. The rain has thinned to a grey mist."
+      },
+      {
+        "say": "Saint George has been killing the same dragon since before Ek was born."
+      },
+      {
+        "run": [
+          "square_coat",
+          "square_coat_kept"
+        ]
+      }
+    ]
+  },
+  "square_coat": {
+    "requires": [
+      "tookBribe"
+    ],
+    "steps": [
+      {
+        "say": "Punctual. I like that in a man who’s been paid.",
+        "who": "COAT"
+      },
+      {
+        "say": "The page, Detective.",
+        "who": "COAT"
+      },
+      {
+        "choice": [
+          {
+            "label": "Hand it over.",
+            "run": "square_coat_hand"
+          },
+          {
+            "label": "Who is C.D.?",
+            "run": "square_coat_cd"
+          }
+        ]
+      }
+    ]
+  },
+  "square_coat_cd": {
+    "steps": [
+      {
+        "say": "Three sets of initials. Who is C.D.?",
+        "who": "EK"
+      },
+      {
+        "say": "Someone who would rather stay a pair of letters.",
+        "who": "COAT"
+      },
+      {
+        "say": "The page.",
+        "who": "COAT"
+      },
+      {
+        "do": {
+          "flag": "askedCD"
+        }
+      },
+      {
+        "run": "square_coat_hand"
+      }
+    ]
+  },
+  "square_coat_hand": {
+    "steps": [
+      {
+        "say": "Here.",
+        "who": "EK"
+      },
+      {
+        "say": "He doesn’t read it. He weighs it in his palm, then looks at Ek instead."
+      },
+      {
+        "say": "No copy. Good. Or you’re better at this than you look.",
+        "who": "COAT"
+      },
+      {
+        "do": {
+          "flag": "handedLedger"
+        }
+      },
+      {
+        "run": [
+          "square_coat_handled",
+          "square_coat_spared",
+          "square_coat_track"
+        ]
+      }
+    ]
+  },
+  "square_coat_handled": {
+    "requires": [
+      "threatenedAstrid"
+    ],
+    "steps": [
+      {
+        "say": "Miss Lind is very quiet today. You have a gift.",
+        "who": "COAT"
+      },
+      {
+        "say": "It wasn’t a gift.",
+        "who": "EK"
+      },
+      {
+        "say": "No. It was a service.",
+        "who": "COAT"
+      },
+      {
+        "run": "square_coat_track"
+      }
+    ]
+  },
+  "square_coat_spared": {
+    "requires": [
+      "coatWatching"
+    ],
+    "steps": [
+      {
+        "say": "You were gentle with Miss Lind. I noticed.",
+        "who": "COAT"
+      },
+      {
+        "say": "I notice most things.",
+        "who": "COAT"
+      },
+      {
+        "run": "square_coat_track"
+      }
+    ]
+  },
+  "square_coat_track": {
+    "steps": [
+      {
+        "say": "That envelope on your mat. Where do you think it came from?",
+        "who": "COAT"
+      },
+      {
+        "say": "You tell me.",
+        "who": "EK"
+      },
+      {
+        "say": "Betongvallen. The dogs run all afternoon. Ask for Roos.",
+        "who": "COAT"
+      },
+      {
+        "say": "Say I sent you.",
+        "who": "COAT"
+      },
+      {
+        "say": "He walks off like a man who is never late."
+      },
+      {
+        "do": {
+          "flag": "toldToTrack",
+          "objective": "Go to Betongvallen. Ask for Roos",
+          "note": "Handed the page over in daylight, under a statue of a man killing a dragon. Nobody looked."
+        }
+      },
+      {
+        "card": "square_end"
+      }
+    ]
+  },
+  "square_coat_kept": {
+    "requires": [
+      "keptLedger"
+    ],
+    "steps": [
+      {
+        "say": "Detective. You kept the page.",
+        "who": "COAT"
+      },
+      {
+        "say": "It’s in evidence.",
+        "who": "EK"
+      },
+      {
+        "say": "It’s in your coat. We both know the difference.",
+        "who": "COAT"
+      },
+      {
+        "say": "I’m not here to take it. I’m here to count.",
+        "who": "COAT"
+      },
+      {
+        "choice": [
+          {
+            "label": "Count what?",
+            "run": "square_kept_count"
+          },
+          {
+            "label": "Then go.",
+            "run": "square_kept_go"
+          }
+        ]
+      }
+    ]
+  },
+  "square_kept_count": {
+    "steps": [
+      {
+        "say": "Count what?",
+        "who": "EK"
+      },
+      {
+        "say": "Who talks. Who doesn’t. Who’s worth the trouble.",
+        "who": "COAT"
+      },
+      {
+        "say": "You, so far, are trouble.",
+        "who": "COAT"
+      },
+      {
+        "run": "square_kept_track"
+      }
+    ]
+  },
+  "square_kept_go": {
+    "steps": [
+      {
+        "say": "Then go. I’m busy.",
+        "who": "EK"
+      },
+      {
+        "say": "Everyone is, until the dogs start.",
+        "who": "COAT"
+      },
+      {
+        "run": "square_kept_track"
+      }
+    ]
+  },
+  "square_kept_track": {
+    "steps": [
+      {
+        "say": "That page is written in a bookmaker’s hand. You’ll want it read.",
+        "who": "COAT"
+      },
+      {
+        "say": "Betongvallen. Ask for Roos. Say nothing about me.",
+        "who": "COAT"
+      },
+      {
+        "say": "He raises his collar and the mist takes him."
+      },
+      {
+        "say": "What’s in my pocket won’t buy a dog’s dinner.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "flag": "toldToTrack",
+          "objective": "Go to Betongvallen. Ask for Roos",
+          "note": "Kept the page. The coat didn’t take it. That frightens me more."
+        }
+      },
+      {
+        "card": "square_end"
+      }
+    ]
   }
 }

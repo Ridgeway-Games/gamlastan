@@ -281,6 +281,21 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
     rect(ctx, pal, "stone", px + 3, py + 11, 10, 1);
     return;
   }
+  if (id === OBJECT.STATUE) {
+    // Plinth, with a rider and lance above it.
+    rect(ctx, pal, "ink", px + 1, py + 14, 14, 2);
+    rect(ctx, pal, "shadow", px + 2, py + 9, 12, 6);
+    rect(ctx, pal, "stone", px + 3, py + 10, 10, 4);
+    rect(ctx, pal, "chalk", px + 3, py + 10, 10, 1);
+    rect(ctx, pal, "ink", px + 4, py + 5, 8, 4);
+    rect(ctx, pal, "ink", px + 4, py + 8, 1, 2);
+    rect(ctx, pal, "ink", px + 11, py + 8, 1, 2);
+    rect(ctx, pal, "ink", px + 11, py + 3, 2, 3);
+    rect(ctx, pal, "ink", px + 6, py + 1, 3, 5);
+    rect(ctx, pal, "stone", px + 7, py + 2, 1, 1);
+    for (let i = 0; i < 6; i++) rect(ctx, pal, "ink", px + 9 - i, py + i, 1, 1);
+    return;
+  }
   drawBricks(ctx, pal, px, py, ty);
   switch (id) {
     case OBJECT.SHUTTERS:

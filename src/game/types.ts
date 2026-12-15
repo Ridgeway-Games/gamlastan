@@ -78,6 +78,8 @@ export interface MapDef {
   name: string;
   palette?: PaletteName;
   rain?: boolean;
+  /** Name of the establishing still shown on arrival, once one is supplied. */
+  splash?: string;
   width: number;
   height: number;
   spawn: { x: number; y: number; facing: Direction };

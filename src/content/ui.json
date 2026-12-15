@@ -41,6 +41,14 @@
       ],
       "prompt": "Press A to start again",
       "next": "restart"
+    },
+    "square_end": {
+      "title": "To be continued",
+      "lines": [
+        "End of scene 4"
+      ],
+      "prompt": "Press A to start again",
+      "next": "restart"
     }
   },
   "debug": {

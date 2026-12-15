@@ -49,7 +49,7 @@ describe("Scene 1: the alley", () => {
     expect(e.mode).toBe("playing");
     expect(e.state.wallet).toBe(340);
     expect(e.state.objective).toBe("Examine the scene");
-    expect(Object.values(e.state.flags)).toEqual(Array(21).fill(false));
+    expect(Object.values(e.state.flags)).toEqual(Array(24).fill(false));
     expect(e.snapshot().toast).toBe("Examine the scene");
   });
 
