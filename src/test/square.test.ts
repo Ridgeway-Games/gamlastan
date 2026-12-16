@@ -29,6 +29,7 @@ const arrive = (flags: string[]) => {
   for (const f of flags) e.state.flags[f] = true;
   e.state.clues.push("ledger");
   e.jumpToScene("square");
+  while (e.mode === "splash") press(e, "confirm");
   return e;
 };
 const ends = (e: Engine) => {

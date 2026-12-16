@@ -406,7 +406,7 @@ describe("the whole chapter", () => {
   /** Confirms through dialogue, taking the first choice and watching any race, until the mode settles. */
   const through = (e: Engine) => {
     for (let i = 0; i < 4000; i++) {
-      if (e.mode === "dialogue" || e.mode === "choice") press(e, "confirm");
+      if (e.mode === "dialogue" || e.mode === "choice" || e.mode === "splash") press(e, "confirm");
       else if (e.mode === "race") {
         press(e, "confirm");
         tick(e, 9000);

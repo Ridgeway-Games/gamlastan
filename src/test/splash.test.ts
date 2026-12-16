@@ -102,3 +102,20 @@ describe("bar establishing still", () => {
     expect(e.mode).not.toBe("splash");
   });
 });
+
+describe("square establishing still", () => {
+  it("shows the supplied GIF before Köpmantorget and dismisses on A", () => {
+    const e = start();
+    e.jumpToScene("square");
+    expect(e.mode).toBe("splash");
+    expect(e.snapshot().splash?.url).toBe(getStill("square_motion"));
+    expect(e.snapshot().splash?.url).toMatch(/square_motion\.gif$/);
+    const before = JSON.stringify(e.state);
+    press(e, "down");
+    expect(e.mode).toBe("splash");
+    expect(JSON.stringify(e.state)).toBe(before);
+    press(e, "confirm");
+    expect(e.snapshot().splash).toBeNull();
+    expect(e.mode).not.toBe("splash");
+  });
+});
