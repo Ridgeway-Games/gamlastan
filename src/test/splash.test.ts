@@ -86,3 +86,19 @@ describe("alley establishing still", () => {
     expect(e.mode).toBe("dialogue");
   });
 });
+describe("bar establishing still", () => {
+  it("shows the supplied GIF before Källaren Lyktan and dismisses on A", () => {
+    const e = start();
+    e.jumpToScene("lyktan");
+    expect(e.mode).toBe("splash");
+    expect(e.snapshot().splash?.url).toBe(getStill("lyktan_motion"));
+    expect(e.snapshot().splash?.url).toMatch(/lyktan_motion\.gif$/);
+    const before = JSON.stringify(e.state);
+    press(e, "down");
+    expect(e.mode).toBe("splash");
+    expect(JSON.stringify(e.state)).toBe(before);
+    press(e, "confirm");
+    expect(e.snapshot().splash).toBeNull();
+    expect(e.mode).not.toBe("splash");
+  });
+});

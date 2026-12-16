@@ -1,6 +1,7 @@
 {
   "id": "lyktan",
   "name": "Källaren Lyktan",
+  "splash": "lyktan_motion",
   "palette": "interior",
   "rain": false,
   "width": 10,
