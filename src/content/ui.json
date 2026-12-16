@@ -2,6 +2,7 @@
   "title": "GAMLA STAN",
   "chapter": "Chapter 1",
   "titleHint": "Press A",
+  "loading": "Loading…",
   "splashPrompt": "Press A to continue",
   "wallet": "{n} kr",
   "newObjective": "New objective",

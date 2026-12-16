@@ -15,6 +15,7 @@ import {
 } from "@/lib/frame";
 import copy from "@/content/ui.json";
 import frameCopy from "@/content/frames.json";
+import loadingArt from "@/content/stills/alley_motion.asset.json";
 
 const cards = copy.cards as Record<string, { title: string; lines: string[]; prompt: string }>;
 
@@ -23,6 +24,9 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
   const [ui, setUi] = useState<UiSnapshot>(() => engine.snapshot());
   const [scale, setScale] = useState(2);
   const [touch, setTouch] = useState(false);
+  const [engineReady, setEngineReady] = useState(false);
+  const [artReady, setArtReady] = useState(false);
+  const loading = !engineReady || !artReady;
   const [frame, setFrame] = useState<FramePreference>(() => defaultFramePreference());
   const [framePreview, setFramePreview] = useState<FramePreference | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -39,16 +43,33 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
     engine.restore();
     const stopLoop = engine.start(ctx);
     const unsub = engine.subscribe(setUi);
-    const detach = engine.input.attachKeyboard(window);
+    let disposed = false;
+    let paint = 0;
+    // The first painted game frame and its lettering must be ready before revealing it.
+    void document.fonts.ready.then(() => {
+      if (!disposed) paint = requestAnimationFrame(() => setEngineReady(true));
+    });
     const persist = () => engine.persist();
     window.addEventListener("pagehide", persist);
     return () => {
       stopLoop();
       unsub();
-      detach();
+      disposed = true;
+      cancelAnimationFrame(paint);
       window.removeEventListener("pagehide", persist);
     };
   }, [engine]);
+
+  useEffect(() => {
+    // A slow or failed artwork request must never keep the game inaccessible.
+    const fallback = window.setTimeout(() => setArtReady(true), 8000);
+    return () => window.clearTimeout(fallback);
+  }, []);
+
+  useEffect(() => {
+    if (loading) return undefined;
+    return engine.input.attachKeyboard(window);
+  }, [engine, loading]);
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: coarse)");
@@ -96,7 +117,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
 
   return (
     <div className={`game-root${touch ? " is-touch" : ""}`} style={vars} data-frame={activeFrame.theme}>
-      <div className="console-shell">
+      <div className="console-shell" inert={loading}>
         <div className="screen-bezel">
           <div className="frame-status" aria-hidden="true"><span className="frame-led" /><span>{frameCopy.battery}</span></div>
           <div ref={areaRef} className="game-area">
@@ -216,7 +237,26 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
         onPreview={previewFrame}
         onApply={applyFrame}
       />}
-      {debug && <DebugPanel engine={engine} />}
+      {debug && !loading && <DebugPanel engine={engine} />}
+      {loading && (
+        <div className="game-loading" role="status" aria-label={copy.loading}>
+          <img
+            src={loadingArt.url}
+            alt=""
+            width={640}
+            height={360}
+            fetchPriority="high"
+            draggable={false}
+            onLoad={() => setArtReady(true)}
+            onError={() => setArtReady(true)}
+          />
+          <div className="game-loading-caption">
+            <div className="game-loading-title">{copy.title}</div>
+            <div className="game-loading-chapter">{copy.chapter}</div>
+            <div className="game-loading-label">{copy.loading}</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

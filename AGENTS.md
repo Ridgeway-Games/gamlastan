@@ -48,3 +48,4 @@ use the editor.
 - Races are a "race" script step; dogs and per-race result tables live in src/content/races.json, the maths in src/game/race.ts. Why: results can be randomised later without touching scripts.
 - The save records the script step on show (state.at) and a reload resumes there; a card is saved the moment its step runs. Why: payments and hidden changes must never repeat by replaying a conversation.
 - Scene splash pointers live in src/content/stills and are selected by map splash ids; the engine pauses until A and saves the pending splash, while React shows the original-resolution image. Why: arrivals preserve detailed art without advancing or replaying story effects.
+- Startup loading is a server-rendered React overlay using the supplied alley animation, removed after the game and font are ready; artwork failure has a bounded fallback and controls stay inert until ready. Why: startup fits every viewport without changing saved gameplay.
