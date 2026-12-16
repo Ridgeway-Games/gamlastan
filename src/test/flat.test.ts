@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Engine } from "@/game/engine";
 import { load } from "@/game/state";
+import { getStill } from "@/game/stills";
 import type { Direction } from "@/game/types";
 
 beforeEach(() => localStorage.clear());
@@ -43,6 +44,7 @@ const enterFlat = (branch: "kept" | "bribe") => {
   expect(e.mode).toBe("card");
   press(e, "confirm");
   expect(e.state.mapId).toBe("flat");
+  if (e.mode === "splash") press(e, "confirm");
   return e;
 };
 
@@ -65,6 +67,23 @@ describe("Scene 2: Ek’s flat", () => {
     expect(e.state.wallet).toBe(340);
     expect(e.state.seen.filter((id) => id === "alley_intro")).toHaveLength(1);
     expect(e.state.flags["keptLedger"]).toBe(true);
+  });
+
+  it("shows the supplied still before the flat and continues on A", () => {
+    const e = start();
+    e.jumpToScene("flat");
+    expect(e.mode).toBe("splash");
+    expect(e.snapshot().splash?.url).toBe(getStill("flat_motion"));
+    expect(e.snapshot().splash?.url).toMatch(/flat_motion\.gif$/);
+    const before = JSON.stringify(e.state);
+    press(e, "down");
+    press(e, "cancel");
+    tick(e, 1000);
+    expect(e.mode).toBe("splash");
+    expect(JSON.stringify(e.state)).toBe(before);
+    press(e, "confirm");
+    expect(e.mode).not.toBe("splash");
+    expect(e.state.mapId).toBe("flat");
   });
 
   it("keeps the page locked until Berg’s call, then sets the Lyktan objective", () => {

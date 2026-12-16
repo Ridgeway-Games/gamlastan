@@ -1,6 +1,7 @@
 {
   "id": "flat",
   "name": "Ek’s flat",
+  "splash": "flat_motion",
   "palette": "dawn",
   "rain": false,
   "width": 10,

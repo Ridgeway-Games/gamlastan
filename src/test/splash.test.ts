@@ -54,7 +54,8 @@ describe("alley establishing still", () => {
     for (let i = 0; i < 200 && e.mode === "dialogue"; i++) press(e, "confirm");
     const seen = [...e.state.seen];
     e.jumpToScene("flat");
-    expect(e.mode).not.toBe("splash");
+    expect(e.mode).toBe("splash");
+    press(e, "confirm");
     e.jumpToScene("alley");
     expect(e.mode).toBe("splash");
     expect(e.state.seen).toEqual(seen);
