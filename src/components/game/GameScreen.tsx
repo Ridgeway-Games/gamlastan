@@ -87,7 +87,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
   const pick = ui.scene === "pick" ? ui.pick : null;
   // Keep the cursor in view when the notebook holds more clues than fit.
   const pickFrom = pick ? Math.max(0, Math.min(pick.cursor - PICK_ROWS + 1, pick.items.length - PICK_ROWS)) : 0;
-  const inScene = ui.scene !== "title" && ui.scene !== "card" && ui.scene !== "fade";
+  const inScene = ui.scene !== "title" && ui.scene !== "card" && ui.scene !== "fade" && ui.scene !== "splash";
   const vars = {
     ...Object.fromEntries(Object.entries(getPalette(SHELL_PALETTE)).map(([k, v]) => [`--pal-${k}`, v])),
     ...Object.fromEntries(Object.entries(getPalette(ui.paletteName)).map(([k, v]) => [`--scene-${k}`, v])),
@@ -104,7 +104,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
               className="game-frame"
               style={{ width: SCREEN_WIDTH * scale, height: SCREEN_HEIGHT * scale }}
               onPointerDown={() => {
-                if (ui.mode === "title" || ui.mode === "card" || ui.mode === "race") engine.input.press("confirm");
+                if (ui.mode === "title" || ui.mode === "card" || ui.mode === "race" || ui.mode === "splash") engine.input.press("confirm");
               }}
             >
               <canvas
@@ -123,6 +123,12 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
                     <div className="title-name">{copy.title}</div>
                     <div className="title-chapter">{copy.chapter}</div>
                     <div className="title-hint">{copy.titleHint}</div>
+                  </div>
+                )}
+                {ui.scene === "splash" && ui.splash && (
+                  <div className="splash-screen">
+                    <img src={ui.splash.url} alt={ui.splash.title} width={SCREEN_WIDTH} height={SCREEN_HEIGHT} fetchPriority="high" draggable={false} />
+                    <div className="splash-prompt">{copy.splashPrompt}</div>
                   </div>
                 )}
                 {ui.scene === "card" && card && (

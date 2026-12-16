@@ -15,7 +15,7 @@ const press = (e: Engine, action: "confirm" | "cancel" | "down" | "up") => {
   if (action === "down" || action === "up") e.input.release(action);
 };
 const talk = (e: Engine) => {
-  for (let i = 0; i < 200 && e.mode === "dialogue"; i++) press(e, "confirm");
+  for (let i = 0; i < 200 && (e.mode === "dialogue" || e.mode === "splash"); i++) press(e, "confirm");
 };
 const face = (e: Engine, x: number, y: number, facing: Direction) => {
   e.state.player = { x, y, facing };

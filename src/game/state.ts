@@ -22,6 +22,7 @@ export function createInitialState(): GameState {
     seen: [],
     card: null,
     backed: null,
+    splash: false,
     at: null,
   };
 }
@@ -57,6 +58,7 @@ const savedState = z.object({
   seen: z.array(z.string()),
   card: z.string().nullable(),
   backed: z.number().int().nullable().default(null),
+  splash: z.boolean().default(false),
   at: z.object({ id: z.string(), i: z.number().int().min(0), queue: z.array(z.string()) }).nullable().default(null),
 });
 

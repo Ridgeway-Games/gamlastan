@@ -18,7 +18,8 @@
 - [x] Chapter 1 closing appraisal — Company Man, Pragmatist or Stray Dog, then Ek’s epilogue line.
 - [ ] Sean to edit or approve the three appraisal titles.
 - [x] Reloading resumes a conversation at the same line.
-- [ ] Splash images for Köpmantorget, Betongvallen and Trångsund, and the splash screen itself — waiting on Sean's images.
+- [x] Alley arrival splash from Sean's supplied image, dismissed with A and shown again on return.
+- [ ] Splash images for Köpmantorget, Betongvallen and Trångsund — waiting on Sean's images.
 - [ ] lane_promised_afraid can never play (promise and threat are on different routes) — waiting on Sean's call.
 - [x] Scenes 4 to 6 cut down as proposed (Roos, Astrid in the lane, the square).
 - [x] Coffee stall at Betongvallen: 2 kr, and the page and the tote board fit together into a new clue.

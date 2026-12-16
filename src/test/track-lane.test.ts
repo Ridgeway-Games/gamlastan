@@ -41,6 +41,7 @@ const arrive = (scene: "track" | "lane", flags: string[], wallet = 340) => {
   const e = new Engine();
   e.restore();
   press(e, "confirm");
+  if (e.mode === "splash") press(e, "confirm");
   listen(e);
   for (const f of flags) e.state.flags[f] = true;
   e.state.wallet = wallet;

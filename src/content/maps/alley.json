@@ -1,6 +1,7 @@
 {
   "id": "alley",
   "name": "Mårten Trotzigs gränd",
+  "splash": "alley",
   "palette": "night",
   "rain": true,
   "width": 10,

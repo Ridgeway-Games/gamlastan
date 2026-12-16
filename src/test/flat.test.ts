@@ -20,6 +20,7 @@ const start = () => {
   const e = new Engine();
   e.restore();
   press(e, "confirm");
+  if (e.mode === "splash") press(e, "confirm");
   return e;
 };
 

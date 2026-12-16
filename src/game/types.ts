@@ -3,7 +3,7 @@ import type { PaletteName } from "./palette";
 export type Direction = "up" | "down" | "left" | "right";
 export type Action = Direction | "confirm" | "cancel" | "select";
 
-export type GameMode = "title" | "playing" | "dialogue" | "choice" | "cutscene" | "pick" | "race" | "fade" | "card" | "menu";
+export type GameMode = "title" | "playing" | "dialogue" | "choice" | "cutscene" | "pick" | "race" | "fade" | "card" | "splash" | "menu";
 
 /** A character standing in a scene. */
 export interface ActorDef {
@@ -180,6 +180,8 @@ export interface GameState {
   card: string | null;
   /** Trap number of the dog backed for the next race, if any. */
   backed: number | null;
+  /** An arrival still awaiting A; reloads must not start its opening script. */
+  splash: boolean;
   /** The script step being shown, so a reload carries on from the same line. */
   at: { id: string; i: number; queue: string[] } | null;
 }

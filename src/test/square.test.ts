@@ -9,7 +9,7 @@ const press = (e: Engine, action: "confirm" | "down") => {
   if (action === "down") e.input.release(action);
 };
 const talk = (e: Engine) => {
-  for (let i = 0; i < 200 && e.mode === "dialogue"; i++) press(e, "confirm");
+  for (let i = 0; i < 200 && (e.mode === "dialogue" || e.mode === "splash"); i++) press(e, "confirm");
 };
 /** Text of every dialogue page shown until the next choice or the end. */
 const listen = (e: Engine): string => {

@@ -10,6 +10,7 @@ import { createRace, raceDogs, raceProgress, type Race } from "./race";
 import { renderBlank, renderRace, renderTitle, renderWorld, type ActorView, type GlintView } from "./render";
 import { getScript } from "./scripts";
 import { clearSave, createInitialState, load, save } from "./state";
+import { getStill } from "./stills";
 import { paginate } from "./text";
 import type { Action, ActorDef, ChoiceOption, Direction, Effects, GameMode, GameState, PickDef, RunRef, ScriptDef, TriggerDef } from "./types";
 
@@ -41,6 +42,7 @@ export interface UiSnapshot {
   toast: string | null;
   toastKind: "objective" | "clue";
   card: string | null;
+  splash: { url: string; title: string } | null;
   /** The race card before the off, and the first two home at the finish. */
   race: { phase: Race["phase"]; dogs: { trap: number; name: string; note: string; mine: boolean }[]; placed: string[] } | null;
 }
@@ -166,7 +168,7 @@ export class Engine {
   }
 
   /** Places the cast and runs the scene's opening script, if one applies. */
-  private enterScene(): void {
+  private enterScene(showSplash = true): void {
     this.run = null;
     this.pages = [];
     this.choice = null;
@@ -180,6 +182,13 @@ export class Engine {
       .map((def) => ({ def, x: def.x, y: def.y, facing: def.facing, visible: !def.hidden, fromX: def.x, fromY: def.y, t: null }));
     this.mode = "playing";
     this.race = null;
+    // Arrivals show the still again; active saved conversations resume directly.
+    if (showSplash && getStill(this.map.splash) && (!this.state.at || this.state.splash)) {
+      this.state.splash = true;
+      this.mode = "splash";
+      return;
+    }
+    this.state.splash = false;
     // A reload carries on from the line that was showing.
     const at = this.state.at;
     const def = at ? getScript(at.id) : undefined;
@@ -201,6 +210,7 @@ export class Engine {
     this.state.player = { ...map.spawn };
     this.state.card = null;
     this.state.at = null;
+    this.state.splash = false;
     this.paletteOverride = null;
     this.enterScene();
   }
@@ -436,6 +446,8 @@ export class Engine {
 
     if (this.mode === "title") {
       if (confirm) this.begin();
+    } else if (this.mode === "splash") {
+      if (confirm) this.enterScene(false);
     } else if (this.mode === "playing") {
       this.trackProgress(dt);
       this.updatePlaying(dt, actions);
@@ -688,9 +700,11 @@ export class Engine {
     const chars = Math.floor(this.chars);
     const next = this.run?.def.steps[this.run.i];
     const s = this.state;
+    const scene = this.mode === "menu" ? this.resumeMode : this.mode;
+    const still = getStill(this.map.splash);
     return {
       mode: this.mode,
-      scene: this.mode === "menu" ? this.resumeMode : this.mode,
+      scene,
       paletteName: this.paletteName,
       speaker: this.speaker,
       text: page.slice(0, chars),
@@ -717,6 +731,7 @@ export class Engine {
       toast: this.toast?.text ?? null,
       toastKind: this.toast?.kind ?? "objective",
       card: s.card,
+      splash: still && scene === "splash" ? { url: still, title: this.map.name } : null,
       race: this.race && {
         phase: this.race.phase,
         dogs: raceDogs().map((d) => ({ ...d, mine: d.trap === this.race?.mine })),
@@ -742,7 +757,7 @@ export class Engine {
     const pal = getPalette(this.paletteName);
     const shown = this.mode === "menu" ? this.resumeMode : this.mode;
     if (shown === "title") return renderTitle(ctx, pal, time);
-    if (shown === "card") return renderBlank(ctx, pal);
+    if (shown === "card" || shown === "splash") return renderBlank(ctx, pal);
     const race = this.race;
     if (shown === "race" && race) {
       const dogs = raceDogs().map((d) => ({ trap: d.trap, mine: d.trap === race.mine, p: raceProgress(race, d.trap) }));

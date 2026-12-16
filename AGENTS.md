@@ -47,3 +47,4 @@ use the editor.
 - A script's "run" list hands over to the first script that applies; "runAll" queues every listed script that applies, in order. Why: doors and deductions rely on first-match, scenes with optional asides need all.
 - Races are a "race" script step; dogs and per-race result tables live in src/content/races.json, the maths in src/game/race.ts. Why: results can be randomised later without touching scripts.
 - The save records the script step on show (state.at) and a reload resumes there; a card is saved the moment its step runs. Why: payments and hidden changes must never repeat by replaying a conversation.
+- Scene splash pointers live in src/content/stills and are selected by map splash ids; the engine pauses until A and saves the pending splash, while React shows the original-resolution image. Why: arrivals preserve detailed art without advancing or replaying story effects.
