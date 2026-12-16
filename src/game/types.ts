@@ -73,11 +73,16 @@ export interface LightDef {
   tone?: "warm" | "cool";
 }
 
+export type ChapterWeather = "light_rain" | "heavy_rain" | "thunderstorms" | "fog";
+export type ChapterSfx = "step" | "interact_object" | "interact_person" | "clue_found";
+
 export interface MapDef {
   id: string;
   name: string;
   palette?: PaletteName;
   rain?: boolean;
+  /** Weather sound layer for the scene; none when left out. */
+  weather?: ChapterWeather;
   /** Name of the establishing still shown on arrival, once one is supplied. */
   splash?: string;
   width: number;

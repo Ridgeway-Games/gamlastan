@@ -30,3 +30,5 @@
 - [x] Scenes 4 to 6 cut down as proposed (Roos, Astrid in the lane, the square).
 - [x] Coffee stall at Betongvallen: 2 kr, and the page and the tote board fit together into a new clue.
 - [ ] Sean to edit or approve the drafted stall lines, the "Track book" clue and the trimmed lines.
+- [x] Chapter 1 sound: "Rain on Västerlånggatan" loop, four weather layers and four effects, all synthesised; test buttons in the debug panel.
+- [ ] Sean to choose the weather for each scene (rainy scenes use light rain for now; the others have none).

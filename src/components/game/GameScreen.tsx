@@ -16,6 +16,9 @@ import {
 import copy from "@/content/ui.json";
 import frameCopy from "@/content/frames.json";
 import { LoadingMusic } from "@/game/loading-music";
+import {
+  disposeChapterAudio, isMuted, setChapterAudioPaused, setMuted, startChapter1Audio, stopChapter1Audio, unlockChapterAudio,
+} from "@/game/chapter-audio";
 
 const cards = copy.cards as Record<string, { title: string; lines: string[]; prompt: string }>;
 
@@ -28,6 +31,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [musicStarting, setMusicStarting] = useState(false);
   const [musicUnavailable, setMusicUnavailable] = useState(false);
+  const [soundMuted, setSoundMuted] = useState(false);
   const [frame, setFrame] = useState<FramePreference>(() => defaultFramePreference());
   const [framePreview, setFramePreview] = useState<FramePreference | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -89,6 +93,30 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
     music.stop();
     setMusicPlaying(false);
   }, [music, onTitle]);
+
+  // Chapter sound: browsers only allow audio to begin inside a tap or key press.
+  useEffect(() => {
+    const unlock = () => { unlockChapterAudio(); };
+    const visibility = () => setChapterAudioPaused(document.hidden);
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+      document.removeEventListener("visibilitychange", visibility);
+      disposeChapterAudio();
+    };
+  }, []);
+  useEffect(() => {
+    if (onTitle) stopChapter1Audio();
+    else void startChapter1Audio();
+  }, [onTitle]);
+  const toggleMute = () => {
+    const next = !isMuted();
+    setMuted(next);
+    setSoundMuted(next);
+  };
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: coarse)");
@@ -248,6 +276,10 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
         <div className="select-row">{onTitle && (
           <Button variant="ghost" className="select-button" onClick={() => void toggleMusic()} disabled={musicStarting} aria-pressed={musicPlaying}>
             {musicUnavailable ? copy.musicUnavailable : musicPlaying ? copy.stopMusic : copy.playMusic}
+          </Button>
+        )}{(!onTitle || debug) && (
+          <Button variant="ghost" className="select-button" onClick={toggleMute} aria-pressed={soundMuted}>
+            {soundMuted ? copy.unmute : copy.mute}
           </Button>
         )}<Button variant="ghost" className="select-button" aria-label={copy.select} aria-expanded={ui.mode === "menu"} onClick={closeMenu}>{copy.select}</Button></div>
         {touch && <TouchControls input={engine.input} />}

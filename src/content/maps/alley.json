@@ -4,6 +4,7 @@
   "splash": "alley_motion",
   "palette": "night",
   "rain": true,
+  "weather": "light_rain",
   "width": 10,
   "height": 32,
   "spawn": {

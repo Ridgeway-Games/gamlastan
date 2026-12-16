@@ -40,3 +40,14 @@ export const RACE_WOBBLE = 0.012;
 export const MUSIC_POLL_MS = 25;
 export const MUSIC_LOOKAHEAD_SECONDS = 0.15;
 export const MUSIC_START_SECONDS = 0.05;
+
+/** Chapter music, weather and effects: envelopes never start or end at zero. */
+export const AUDIO_ENVELOPE_FLOOR = 0.0001;
+/** Attack for a sound that names none, in seconds. */
+export const AUDIO_ATTACK_SECONDS = 0.004;
+/** Fade when the loop stops or the sound is muted, in seconds. */
+export const AUDIO_FADE_SECONDS = 0.03;
+/** Length of the shared noise buffer, in seconds. */
+export const AUDIO_NOISE_SECONDS = 2;
+/** One-shot effects start this far ahead of the audio clock. */
+export const SFX_LEAD_SECONDS = 0.005;

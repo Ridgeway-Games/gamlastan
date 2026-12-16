@@ -5,6 +5,8 @@
   "playMusic": "Play music",
   "stopMusic": "Stop music",
   "musicUnavailable": "No sound",
+  "mute": "Mute",
+  "unmute": "Unmute",
   "splashPrompt": "Press A to continue",
   "wallet": "{n} kr",
   "newObjective": "New objective",
@@ -80,7 +82,13 @@
     "jump": "Jump to scene",
     "reset": "Reset save",
     "clues": "Clues",
-    "counts": "Counts"
+    "counts": "Counts",
+    "sound": "Sound test",
+    "soundStart": "Start music",
+    "soundStop": "Stop music",
+    "weather": "Weather",
+    "weatherOff": "none",
+    "sfx": "Effects"
   },
   "race": {
     "title": "Race card",

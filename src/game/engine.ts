@@ -1,5 +1,5 @@
 import ui from "../content/ui.json";
-import { playSfx } from "./audio";
+import { playSfx, setChapterWeather } from "./chapter-audio";
 import { getClue } from "./clues";
 import { ACTOR_MOVE_DURATION_MS, FADE_MS, HINT_ASSIST_MS, MOVE_DURATION_MS, RACE_MS, TEXT_SPEED_CPS, TILE_SIZE, TOAST_MS } from "./config";
 import { meets } from "./flags";
@@ -182,6 +182,7 @@ export class Engine {
       .map((def) => ({ def, x: def.x, y: def.y, facing: def.facing, visible: !def.hidden, fromX: def.x, fromY: def.y, t: null }));
     this.mode = "playing";
     this.race = null;
+    setChapterWeather(this.map.weather ?? null);
     // Arrivals show the still again; active saved conversations resume directly.
     if (showSplash && getStill(this.map.splash) && (!this.state.at || this.state.splash)) {
       this.state.splash = true;
@@ -410,6 +411,7 @@ export class Engine {
     if (e.count) s.counts[e.count] = (s.counts[e.count] ?? 0) + 1;
     if (e.clue && !s.clues.includes(e.clue)) {
       s.clues.push(e.clue);
+      playSfx("clue_found");
       const name = getClue(e.clue)?.name;
       if (name) this.toast = { text: name, ms: TOAST_MS, kind: "clue" };
     }
@@ -510,6 +512,7 @@ export class Engine {
     if (trigger && !this.triggerLatch && this.fireTrigger(trigger)) return;
     if (!this.blocked(p.x + dx, p.y + dy)) {
       this.move = { fromX: p.x, fromY: p.y, t: 0 };
+      playSfx("step");
       p.x += dx;
       p.y += dy;
     }
@@ -527,7 +530,7 @@ export class Engine {
       actor.facing = OPPOSITE[p.facing];
     }
     this.triggerLatch = true;
-    playSfx("talk");
+    playSfx(actor ? "interact_person" : "interact_object");
     this.startScript(id);
     return true;
   }
@@ -558,7 +561,7 @@ export class Engine {
     }
     if (!id) return;
     if (actor) actor.facing = OPPOSITE[p.facing];
-    playSfx("talk");
+    playSfx(actor ? "interact_person" : "interact_object");
     this.startScript(id);
   }
 

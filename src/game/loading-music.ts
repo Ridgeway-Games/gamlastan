@@ -118,7 +118,7 @@ export class LoadingMusic {
 }
 
 /** Half a second of silence as a WAV data URL. */
-function silentClip(): string {
+export function silentClip(): string {
   const rate = 8000;
   const samples = rate / 2;
   const bytes = new Uint8Array(44 + samples);
