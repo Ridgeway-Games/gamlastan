@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { PICK_ROWS, SCREEN_HEIGHT, SCREEN_WIDTH, SHELL_PALETTE } from "@/game/config";
 import { Engine, type UiSnapshot } from "@/game/engine";
 import { getPalette } from "@/game/palette";
-import { renderTitle } from "@/game/render";
 import { TouchControls } from "./TouchControls";
 import { NotebookMenu } from "./NotebookMenu";
 import { DebugPanel } from "./DebugPanel";
@@ -25,11 +24,6 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
   const [ui, setUi] = useState<UiSnapshot>(() => engine.snapshot());
   const [scale, setScale] = useState(2);
   const [touch, setTouch] = useState(false);
-  const [engineReady, setEngineReady] = useState(false);
-  const [artReady, setArtReady] = useState(false);
-  const ready = engineReady && artReady;
-  const [introDismissed, setIntroDismissed] = useState(false);
-  const loading = !introDismissed;
   const [music] = useState(() => new LoadingMusic());
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [musicStarting, setMusicStarting] = useState(false);
@@ -37,7 +31,6 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
   const [frame, setFrame] = useState<FramePreference>(() => defaultFramePreference());
   const [framePreview, setFramePreview] = useState<FramePreference | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const loadingCanvasRef = useRef<HTMLCanvasElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -51,56 +44,16 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
     engine.restore();
     const stopLoop = engine.start(ctx);
     const unsub = engine.subscribe(setUi);
-    let disposed = false;
-    let paint = 0;
-    // The first painted game frame and its lettering must be ready before revealing it.
-    void document.fonts.ready.then(() => {
-      if (!disposed) paint = requestAnimationFrame(() => setEngineReady(true));
-    });
     const persist = () => engine.persist();
     window.addEventListener("pagehide", persist);
     return () => {
       stopLoop();
       unsub();
-      disposed = true;
-      cancelAnimationFrame(paint);
       window.removeEventListener("pagehide", persist);
     };
   }, [engine]);
 
-  useEffect(() => {
-    if (!loading) return undefined;
-    const ctx = loadingCanvasRef.current?.getContext("2d");
-    if (!ctx) {
-      setArtReady(true);
-      return undefined;
-    }
-    ctx.imageSmoothingEnabled = false;
-    const palette = getPalette("night");
-    let frameRequest = 0;
-    let painted = false;
-    const draw = (time: number) => {
-      renderTitle(ctx, palette, time);
-      if (!painted) {
-        painted = true;
-        setArtReady(true);
-      }
-      frameRequest = requestAnimationFrame(draw);
-    };
-    frameRequest = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frameRequest);
-  }, [loading]);
-
-  useEffect(() => {
-    // A canvas failure must never keep the game inaccessible.
-    const fallback = window.setTimeout(() => setArtReady(true), 8000);
-    return () => window.clearTimeout(fallback);
-  }, []);
-
-  useEffect(() => {
-    if (loading) return undefined;
-    return engine.input.attachKeyboard(window);
-  }, [engine, loading]);
+  useEffect(() => engine.input.attachKeyboard(window), [engine]);
 
   useEffect(() => {
     const silence = () => {
@@ -129,12 +82,13 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
     setMusicUnavailable(!playing);
     setMusicStarting(false);
   };
-  const continueIntro = () => {
-    if (!ready) return;
+  // The melody belongs to the title screen only; starting the game silences it.
+  const onTitle = ui.scene === "title";
+  useEffect(() => {
+    if (onTitle) return;
     music.stop();
     setMusicPlaying(false);
-    setIntroDismissed(true);
-  };
+  }, [music, onTitle]);
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: coarse)");
@@ -182,7 +136,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
 
   return (
     <div className={`game-root${touch ? " is-touch" : ""}`} style={vars} data-frame={activeFrame.theme}>
-      <div className="console-shell" inert={loading}>
+      <div className="console-shell">
         <div className="screen-bezel">
           <div className="frame-status" aria-hidden="true"><span className="frame-led" /><span>{frameCopy.battery}</span></div>
           <div ref={areaRef} className="game-area">
@@ -291,7 +245,11 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
           </div>
           <div className="frame-band" aria-hidden="true">{frameCopy.band}</div>
         </div>
-        <div className="select-row"><Button variant="ghost" className="select-button" aria-label={copy.select} aria-expanded={ui.mode === "menu"} onClick={closeMenu}>{copy.select}</Button></div>
+        <div className="select-row">{onTitle && (
+          <Button variant="ghost" className="select-button" onClick={() => void toggleMusic()} disabled={musicStarting} aria-pressed={musicPlaying}>
+            {musicUnavailable ? copy.musicUnavailable : musicPlaying ? copy.stopMusic : copy.playMusic}
+          </Button>
+        )}<Button variant="ghost" className="select-button" aria-label={copy.select} aria-expanded={ui.mode === "menu"} onClick={closeMenu}>{copy.select}</Button></div>
         {touch && <TouchControls input={engine.input} />}
       </div>
       {ui.mode === "menu" && <NotebookMenu
@@ -302,29 +260,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
         onPreview={previewFrame}
         onApply={applyFrame}
       />}
-      {debug && !loading && <DebugPanel engine={engine} />}
-      {loading && (
-        <div className="game-loading" aria-label={copy.loadingIntro}>
-          <canvas
-            ref={loadingCanvasRef}
-            className="game-loading-art"
-            width={SCREEN_WIDTH}
-            height={SCREEN_HEIGHT}
-            aria-hidden="true"
-          />
-          <div className="game-loading-caption">
-            <div className="game-loading-title">{copy.title}</div>
-            <div className="game-loading-chapter">{copy.chapter}</div>
-            <div className="game-loading-label" role="status">{musicUnavailable ? copy.musicUnavailable : copy.loading}</div>
-            <div className="game-loading-actions">
-              <Button variant="outline" onClick={() => void toggleMusic()} disabled={musicStarting} aria-pressed={musicPlaying}>
-                {musicPlaying ? copy.stopMusic : copy.playMusic}
-              </Button>
-              <Button onClick={continueIntro} disabled={!ready}>{copy.continueIntro}</Button>
-            </div>
-          </div>
-        </div>
-      )}
+      {debug && <DebugPanel engine={engine} />}
     </div>
   );
 }

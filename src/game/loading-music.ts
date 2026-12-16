@@ -9,11 +9,34 @@ export class LoadingMusic {
   private ctx: AudioContext | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private step = 0;
+  private unlock: HTMLAudioElement | null = null;
+
+  /**
+   * Phones send Web Audio to the ringer channel, which the silent switch mutes.
+   * Asking for media playback, and looping a silent clip, moves it to the media channel.
+   * Must run inside the tap, before anything is awaited.
+   */
+  private useMediaChannel(): void {
+    try {
+      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+      if (session) session.type = "playback";
+    } catch { /* older browsers */ }
+    try {
+      if (this.unlock || typeof document === "undefined") return;
+      const el = document.createElement("audio");
+      el.src = silentClip();
+      el.loop = true;
+      el.setAttribute("playsinline", "");
+      this.unlock = el;
+      void el.play()?.catch(() => {});
+    } catch { /* the melody still plays where the switch is off */ }
+  }
 
   async start(): Promise<boolean> {
     if (this.ctx) return this.ctx.state === "running";
     const Audio = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Audio) return false;
+    this.useMediaChannel();
     let ctx: AudioContext;
     try {
       ctx = new Audio();
@@ -38,6 +61,10 @@ export class LoadingMusic {
   stop(): void {
     if (this.timer !== null) clearInterval(this.timer);
     this.timer = null;
+    if (this.unlock) {
+      try { this.unlock.pause(); this.unlock.removeAttribute("src"); } catch { /* already gone */ }
+      this.unlock = null;
+    }
     const ctx = this.ctx;
     this.ctx = null;
     // Closing stops current notes as well as the loop, including long bass tails.
@@ -68,4 +95,21 @@ export class LoadingMusic {
     this.playTone(melody.bass[idx], "triangle", seconds * melody.bassDuration, melody.bassGain);
     this.step++;
   }
+}
+
+/** Half a second of silence as a WAV data URL. */
+function silentClip(): string {
+  const rate = 8000;
+  const samples = rate / 2;
+  const bytes = new Uint8Array(44 + samples);
+  const view = new DataView(bytes.buffer);
+  const text = (at: number, value: string) => { for (let i = 0; i < value.length; i++) bytes[at + i] = value.charCodeAt(i); };
+  text(0, "RIFF"); view.setUint32(4, 36 + samples, true); text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+  text(36, "data"); view.setUint32(40, samples, true);
+  bytes.fill(128, 44);
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return `data:audio/wav;base64,${btoa(binary)}`;
 }

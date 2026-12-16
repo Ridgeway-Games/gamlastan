@@ -84,6 +84,15 @@ describe("loading-only synthesized melody", () => {
     music.stop();
   });
 
+  it("asks the phone for media playback so the silent switch does not mute it", async () => {
+    const session = { type: "auto" };
+    vi.stubGlobal("navigator", { audioSession: session });
+    const music = new LoadingMusic();
+    await music.start();
+    expect(session.type).toBe("playback");
+    music.stop();
+  });
+
   it("fails safely when browser sound is unavailable", async () => {
     vi.stubGlobal("AudioContext", undefined);
     expect(await new LoadingMusic().start()).toBe(false);
