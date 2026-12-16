@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LoadingMusic, midiToFreq, MUSIC_STEP_MS } from "@/game/loading-music";
+import score from "@/content/loading-music.json";
+import { LoadingMusic, midiToFreq, MUSIC_STEP_MS, MUSIC_LOOP_MS } from "@/game/loading-music";
 
 const oscillators: Array<{ type: string; frequency: { setValueAtTime: ReturnType<typeof vi.fn> }; start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }> = [];
 let contexts: FakeAudio[];
 class FakeAudio {
   state = "running";
-  currentTime = 0;
+  get currentTime() { return Date.now() / 1000; }
   destination = {};
   resume = vi.fn(async () => {});
   close = vi.fn(async () => { this.state = "closed"; });
@@ -20,32 +21,59 @@ class FakeAudio {
   }
 }
 
-describe("loading-only synthesized melody", () => {
+describe("title-only atmospheric score", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.setSystemTime(0);
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
     contexts = [];
     oscillators.length = 0;
     vi.stubGlobal("AudioContext", FakeAudio);
   });
-  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-  it("uses 84 BPM sixteenth notes and the supplied first lead and bass notes", async () => {
-    expect(MUSIC_STEP_MS).toBeCloseTo(178.57142857);
+  it("plays a sixteen-bar score with four distinct layers without browser APIs on construction", async () => {
+    expect(MUSIC_STEP_MS).toBeCloseTo(416.66666667);
+    expect(MUSIC_LOOP_MS).toBeCloseTo(53333.3333333);
     const music = new LoadingMusic();
-    expect(contexts).toHaveLength(0); // no browser API during construction / SSR
+    expect(contexts).toHaveLength(0);
     expect(await music.start()).toBe(true);
-    expect(oscillators.map((osc) => osc.type)).toEqual(["square", "triangle"]);
-    expect(oscillators[0]?.frequency.setValueAtTime).toHaveBeenCalledWith(midiToFreq(64), 0);
-    expect(oscillators[1]?.frequency.setValueAtTime).toHaveBeenCalledWith(midiToFreq(40), 0);
-    vi.advanceTimersByTime(MUSIC_STEP_MS + 1);
-    expect(oscillators).toHaveLength(2); // both next entries are rests
-    vi.advanceTimersByTime(MUSIC_STEP_MS);
-    expect(oscillators).toHaveLength(3);
-    expect(oscillators[2]?.frequency.setValueAtTime).toHaveBeenCalledWith(midiToFreq(62), 0);
+    expect(oscillators.map((osc) => osc.type)).toEqual(["triangle", "triangle", "triangle", "sine", "sine", "sine", "sine"]);
+    expect(oscillators[0]?.frequency.setValueAtTime).toHaveBeenCalledWith(midiToFreq(64), 0.05);
+    expect(oscillators[2]?.frequency.setValueAtTime).toHaveBeenCalledWith(midiToFreq(40), 0.05);
+    expect(new Set(score.tracks[0]?.notes.map((note) => note[1])).size).toBeGreaterThan(10);
     music.stop();
   });
 
-  it("does not stack loops and stops active notes and future ticks on Continue", async () => {
+  it("wraps on the exact audio-clock beat and lets releases and echoes cross the seam", async () => {
+    const music = new LoadingMusic();
+    await music.start();
+    const openingCount = oscillators.length;
+    vi.advanceTimersByTime(MUSIC_LOOP_MS + 50);
+    const seam = 0.05 + MUSIC_LOOP_MS / 1000;
+    const atSeam = oscillators.filter((osc) => Math.abs((osc.start.mock.calls[0]?.[0] as number) - seam) < 1e-8);
+    expect(atSeam).toHaveLength(openingCount - 1); // the lead echo starts later
+    expect(atSeam[0]?.frequency.setValueAtTime.mock.calls[0]?.[0]).toBe(midiToFreq(64));
+    expect(oscillators.some((osc) => (osc.start.mock.calls[0]?.[0] as number) < seam && (osc.stop.mock.calls[0]?.[0] as number) > seam)).toBe(true);
+    expect(contexts).toHaveLength(1); // no context restart or silence between loops
+    music.stop();
+  });
+
+  it("keeps every note inside the loop and the closing dominant leads back to E minor", () => {
+    for (const track of score.tracks) {
+      for (const [step, note, duration] of track.notes) {
+        expect(step).toBeGreaterThanOrEqual(0);
+        expect(step).toBeLessThan(score.loopSteps);
+        expect(note).toBeGreaterThan(0);
+        expect(duration).toBeGreaterThan(0);
+      }
+    }
+    expect(score.tracks.find((track) => track.id === "bass")?.notes.at(-2)?.[1]).toBe(35);
+    expect(score.tracks.find((track) => track.id === "bass")?.notes[0]?.[1]).toBe(40);
+  });
+
+  it("does not stack loops and stops active notes and future ticks when leaving the title", async () => {
     const music = new LoadingMusic();
     await music.start();
     await music.start();
@@ -55,7 +83,20 @@ describe("loading-only synthesized melody", () => {
     expect(contexts[0]?.close).toHaveBeenCalledOnce();
     expect(vi.getTimerCount()).toBe(0);
     vi.advanceTimersByTime(10000);
-    expect(oscillators).toHaveLength(2);
+    expect(oscillators).toHaveLength(7);
+  });
+
+  it("skips missed beats rather than bursting old notes after a timer stall", async () => {
+    const music = new LoadingMusic();
+    await music.start();
+    oscillators.length = 0;
+    vi.setSystemTime(2000);
+    vi.advanceTimersByTime(25);
+    expect(oscillators.length).toBeGreaterThan(0);
+    for (const osc of oscillators) {
+      expect(osc.start.mock.calls[0]?.[0]).toBeGreaterThan(2);
+    }
+    music.stop();
   });
 
   it("cannot start later if stopped while audio permission is pending", async () => {
@@ -80,7 +121,7 @@ describe("loading-only synthesized melody", () => {
     music.stop();
     oscillators.length = 0;
     await music.start();
-    expect(oscillators[0]?.frequency.setValueAtTime).toHaveBeenCalledWith(midiToFreq(64), 0);
+    expect(oscillators[0]?.frequency.setValueAtTime).toHaveBeenCalledWith(midiToFreq(64), contexts.at(-1)!.currentTime + 0.05);
     music.stop();
   });
 

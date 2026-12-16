@@ -35,3 +35,8 @@ export const RACE_MS = 8000;
 export const RACE_TRACK = { x0: 44, x1: 116, yTop: 46, yBottom: 102, laneGap: 4, startX: 58, finishX: 106, halfWidth: 13 };
 /** How far a dog drifts ahead of or behind its pace mid-race, as a fraction of the lap. */
 export const RACE_WOBBLE = 0.012;
+
+/** Audio-clock scheduling keeps the title score continuous across its loop. */
+export const MUSIC_POLL_MS = 25;
+export const MUSIC_LOOKAHEAD_SECONDS = 0.15;
+export const MUSIC_START_SECONDS = 0.05;
