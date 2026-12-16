@@ -15,7 +15,7 @@ import {
 } from "@/lib/frame";
 import copy from "@/content/ui.json";
 import frameCopy from "@/content/frames.json";
-import loadingArt from "@/content/stills/alley_motion.asset.json";
+import loadingArt from "@/content/stills/town_night.asset.json";
 import { LoadingMusic } from "@/game/loading-music";
 
 const cards = copy.cards as Record<string, { title: string; lines: string[]; prompt: string }>;
@@ -284,8 +284,8 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
           <img
             src={loadingArt.url}
             alt=""
-            width={640}
-            height={360}
+            width={160}
+            height={144}
             fetchPriority="high"
             draggable={false}
             onLoad={() => setArtReady(true)}
