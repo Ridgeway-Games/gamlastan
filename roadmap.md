@@ -25,7 +25,7 @@
 - [x] Lyktan arrival splash from Sean's supplied animated GIF, dismissed with A and shown again on return.
 - [x] Köpmantorget arrival splash from Sean's supplied animated GIF, dismissed with A and shown again on return.
 - [x] Betongvallen arrival splash from Sean's supplied animated GIF, dismissed with A and shown again on return.
-- [ ] Splash image for Trångsund — waiting on Sean's image.
+- [x] Trångsund arrival splash — Sean's GIF downsampled to 160×90 in a 160×144 letterbox, 16 colours, dismissed with A.
 - [ ] lane_promised_afraid can never play (promise and threat are on different routes) — waiting on Sean's call.
 - [x] Scenes 4 to 6 cut down as proposed (Roos, Astrid in the lane, the square).
 - [x] Coffee stall at Betongvallen: 2 kr, and the page and the tote board fit together into a new clue.

@@ -142,3 +142,26 @@ describe("square establishing still", () => {
     expect(e.mode).not.toBe("splash");
   });
 });
+
+describe("Trångsund establishing still", () => {
+  it("pauses for the low-resolution GIF, restores it and shows it on revisits", () => {
+    const e = start();
+    e.jumpToScene("lane");
+    expect(e.mode).toBe("splash");
+    expect(e.snapshot().splash?.url).toBe(getStill("lane_motion"));
+    expect(e.snapshot().splash?.url).toMatch(/lane_motion\.gif$/);
+    const before = JSON.stringify(e.state);
+    press(e, "down");
+    expect(JSON.stringify(e.state)).toBe(before);
+    const again = start();
+    expect(again.mode).toBe("splash");
+    expect(again.snapshot().splash?.url).toBe(getStill("lane_motion"));
+    press(again, "confirm");
+    expect(again.snapshot().splash).toBeNull();
+    expect(again.state.at?.id).toBe("lane_intro");
+    again.jumpToScene("track");
+    again.jumpToScene("lane");
+    expect(again.mode).toBe("splash");
+    expect(again.snapshot().splash?.url).toBe(getStill("lane_motion"));
+  });
+});

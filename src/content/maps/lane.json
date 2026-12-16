@@ -3,7 +3,7 @@
   "name": "Trångsund",
   "palette": "night",
   "rain": true,
-  "splash": "lane",
+  "splash": "lane_motion",
   "width": 10,
   "height": 12,
   "spawn": {
