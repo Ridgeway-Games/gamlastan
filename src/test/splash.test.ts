@@ -22,8 +22,8 @@ describe("alley establishing still", () => {
   it("shows the supplied image and pauses movement and opening effects until A", () => {
     const e = start();
     expect(e.mode).toBe("splash");
-    expect(e.snapshot().splash?.url).toBe(getStill("alley"));
-    expect(e.snapshot().splash?.url).toMatch(/alley\.jpeg$/);
+    expect(e.snapshot().splash?.url).toBe(getStill("alley_motion"));
+    expect(e.snapshot().splash?.url).toMatch(/alley\.gif$/);
     const before = JSON.stringify(e.state);
     press(e, "down");
     press(e, "cancel");
