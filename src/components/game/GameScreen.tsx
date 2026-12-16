@@ -16,6 +16,7 @@ import {
 import copy from "@/content/ui.json";
 import frameCopy from "@/content/frames.json";
 import loadingArt from "@/content/stills/alley_motion.asset.json";
+import { LoadingMusic } from "@/game/loading-music";
 
 const cards = copy.cards as Record<string, { title: string; lines: string[]; prompt: string }>;
 
@@ -26,7 +27,13 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
   const [touch, setTouch] = useState(false);
   const [engineReady, setEngineReady] = useState(false);
   const [artReady, setArtReady] = useState(false);
-  const loading = !engineReady || !artReady;
+  const ready = engineReady && artReady;
+  const [introDismissed, setIntroDismissed] = useState(false);
+  const loading = !introDismissed;
+  const [music] = useState(() => new LoadingMusic());
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicStarting, setMusicStarting] = useState(false);
+  const [musicUnavailable, setMusicUnavailable] = useState(false);
   const [frame, setFrame] = useState<FramePreference>(() => defaultFramePreference());
   const [framePreview, setFramePreview] = useState<FramePreference | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -70,6 +77,40 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
     if (loading) return undefined;
     return engine.input.attachKeyboard(window);
   }, [engine, loading]);
+
+  useEffect(() => {
+    const silence = () => {
+      music.stop();
+      setMusicPlaying(false);
+    };
+    const visibility = () => { if (document.hidden) silence(); };
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("pagehide", silence);
+    return () => {
+      music.stop();
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("pagehide", silence);
+    };
+  }, [music]);
+
+  const toggleMusic = async () => {
+    if (musicPlaying) {
+      music.stop();
+      setMusicPlaying(false);
+      return;
+    }
+    setMusicStarting(true);
+    const playing = await music.start();
+    setMusicPlaying(playing);
+    setMusicUnavailable(!playing);
+    setMusicStarting(false);
+  };
+  const continueIntro = () => {
+    if (!ready) return;
+    music.stop();
+    setMusicPlaying(false);
+    setIntroDismissed(true);
+  };
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: coarse)");
@@ -239,7 +280,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
       />}
       {debug && !loading && <DebugPanel engine={engine} />}
       {loading && (
-        <div className="game-loading" role="status" aria-label={copy.loading}>
+        <div className="game-loading" aria-label={copy.loadingIntro}>
           <img
             src={loadingArt.url}
             alt=""
@@ -253,7 +294,13 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
           <div className="game-loading-caption">
             <div className="game-loading-title">{copy.title}</div>
             <div className="game-loading-chapter">{copy.chapter}</div>
-            <div className="game-loading-label">{copy.loading}</div>
+            <div className="game-loading-label" role="status">{musicUnavailable ? copy.musicUnavailable : ready ? copy.loadingReady : copy.loading}</div>
+            <div className="game-loading-actions">
+              <Button variant="outline" onClick={() => void toggleMusic()} disabled={musicStarting} aria-pressed={musicPlaying}>
+                {musicPlaying ? copy.stopMusic : copy.playMusic}
+              </Button>
+              <Button onClick={continueIntro} disabled={!ready}>{copy.continueIntro}</Button>
+            </div>
           </div>
         </div>
       )}

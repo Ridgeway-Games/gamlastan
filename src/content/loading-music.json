@@ -1,0 +1,10 @@
+{
+  "tempoBpm": 84,
+  "stepBeats": 0.25,
+  "lead": [64, null, 62, null, 59, null, 57, null, 55, null, 57, null, 59, null, null, null],
+  "bass": [40, null, null, null, 40, null, null, null, 43, null, null, null, 42, null, null, null],
+  "leadGain": 0.06,
+  "bassGain": 0.11,
+  "leadDuration": 0.9,
+  "bassDuration": 1.4
+}
