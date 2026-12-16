@@ -1,6 +1,6 @@
 # Gamla Stan, Chapter 1
 - [x] Optional code-driven music from Sean’s melody on the initial loading screen only; Continue stops it before play.
-- [x] Loading screens use the Gamla Stan town-at-night image and always read "Loading…".
+- [ ] Loading screens to use Sean's re-uploaded Gamla Stan town-at-night screenshot; the text already always reads "Loading…".
 - [x] Scene 1, the alley: night look, rain, lamplight, choices, notebook, wallet, debug panel, saving.
 - [x] Scene 1 drafted lines (four new examine lines, the Coat's vague greeting and waiting line) — approved for now.
 - [x] Scene 2, Ek's flat — grey morning room, rent notice, Berg's call, envelope branch, page and scene card.
