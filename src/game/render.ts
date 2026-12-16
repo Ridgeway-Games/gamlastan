@@ -300,6 +300,23 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
     }
     return;
   }
+  if (id === OBJECT.COFFEE_STALL) {
+    // A handcart under a striped awning, with a tin urn and a paper cup.
+    rect(ctx, pal, "ink", px, py, T, 4);
+    for (let x = 1; x < T - 1; x += 4) rect(ctx, pal, "paper", px + x, py + 1, 2, 2);
+    rect(ctx, pal, "ink", px + 1, py + 4, 1, 5);
+    rect(ctx, pal, "ink", px + 14, py + 4, 1, 5);
+    rect(ctx, pal, "ink", px + 5, py + 4, 6, 6);
+    rect(ctx, pal, "stone", px + 6, py + 5, 4, 5);
+    rect(ctx, pal, "chalk", px + 7, py + 5, 1, 4);
+    rect(ctx, pal, "paper", px + 11, py + 7, 2, 2);
+    rect(ctx, pal, "ink", px, py + 9, T, 5);
+    rect(ctx, pal, "earth_mid", px + 1, py + 10, 14, 3);
+    rect(ctx, pal, "clay", px + 1, py + 10, 14, 1);
+    rect(ctx, pal, "ink", px + 2, py + 13, 3, 3);
+    rect(ctx, pal, "ink", px + 11, py + 13, 3, 3);
+    return;
+  }
   if (id === OBJECT.RAIL) {
     rect(ctx, pal, "ink", px + 3, py + 8, 1, 6);
     rect(ctx, pal, "ink", px + 12, py + 8, 1, 6);

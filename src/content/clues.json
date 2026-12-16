@@ -38,5 +38,9 @@
   "second_book": {
     "name": "The second book",
     "text": "Wahl kept the real figures in a second book. The page is only his working copy. Somebody wants the real one more than they wanted him."
+  },
+  "track_book": {
+    "name": "Track book",
+    "text": "Wahl’s page is kept the way Betongvallen keeps its board. A bookmaker’s page."
   }
 }

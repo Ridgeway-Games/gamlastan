@@ -641,6 +641,16 @@
                 "think_staged",
                 "think_known"
               ]
+            },
+            {
+              "clues": [
+                "ledger",
+                "tote_initials"
+              ],
+              "run": [
+                "think_track",
+                "think_known"
+              ]
             }
           ],
           "wrong": "think_wrong"
@@ -1319,7 +1329,8 @@
   },
   "think_more": {
     "requires": [
-      "!clue:matchbook"
+      "!clue:matchbook",
+      "!reachedTrack"
     ],
     "steps": [
       {
@@ -1609,9 +1620,6 @@
         "say": "Köpmantorget, noon. The rain has thinned to a grey mist."
       },
       {
-        "say": "Saint George has been killing the same dragon since before Ek was born."
-      },
-      {
         "run": [
           "square_coat",
           "square_coat_kept"
@@ -1812,11 +1820,7 @@
         "who": "EK"
       },
       {
-        "say": "Who talks. Who doesn’t. Who’s worth the trouble.",
-        "who": "COAT"
-      },
-      {
-        "say": "You, so far, are trouble.",
+        "say": "Who talks. Who’s worth the trouble. You, so far, are trouble.",
         "who": "COAT"
       },
       {
@@ -1875,9 +1879,6 @@
         "say": "Betongvallen, mid-afternoon. The floodlights are on, because nobody comes here for daylight."
       },
       {
-        "say": "Concrete stands, a tin roof, six steel traps. The dogs shiver like clerks."
-      },
-      {
         "say": "A man in a camel coat watches Ek climb the steps. He has been expecting someone."
       },
       {
@@ -1890,7 +1891,7 @@
   "track_roos": {
     "steps": [
       {
-        "say": "You’ll be Ek. The man in the coat said you’d come.",
+        "say": "You’ll be Ek. The coat said you’d come.",
         "who": "ROOS"
       },
       {
@@ -1898,20 +1899,8 @@
         "who": "EK"
       },
       {
-        "say": "Nobody does. Most of them are lying.",
+        "say": "Nobody does. But you still owe for Hard Winter.",
         "who": "ROOS"
-      },
-      {
-        "say": "Race six, last Thursday. Two thousand on Hard Winter.",
-        "who": "ROOS"
-      },
-      {
-        "say": "Nobody backs Hard Winter. I remember the ones who do.",
-        "who": "ROOS"
-      },
-      {
-        "say": "I remember it too. Every krona.",
-        "who": "EK"
       },
       {
         "choice": [
@@ -2008,23 +1997,11 @@
   "track_roos_book": {
     "steps": [
       {
-        "say": "Fridays, a man did the round. Bars, barbers, a tobacconist. Collected, counted, brought it here.",
+        "say": "Wahl did the Friday round. Bars, barbers, tobacco. Never short a krona.",
         "who": "ROOS"
       },
       {
-        "say": "Nils Wahl. Six years, never short by a krona.",
-        "who": "ROOS"
-      },
-      {
-        "say": "Lyktan was a stop.",
-        "who": "EK"
-      },
-      {
-        "say": "I don’t know bars. I know numbers.",
-        "who": "ROOS"
-      },
-      {
-        "say": "Tuesday he asked to see the track’s books. I said no.",
+        "say": "Tuesday he asked to see the track books. I said no.",
         "who": "ROOS"
       },
       {
@@ -2544,23 +2521,11 @@
         "who": "ASTRID"
       },
       {
-        "say": "Every Friday, before we opened. An envelope under the back table. Four hundred.",
+        "say": "Every Friday, an envelope under the back table. Four hundred for my brother’s debt.",
         "who": "ASTRID"
       },
       {
-        "say": "For what?",
-        "who": "EK"
-      },
-      {
-        "say": "My brother’s debt. The dogs ate him, then he left me holding the bill.",
-        "who": "ASTRID"
-      },
-      {
-        "say": "Nils sat at the back and drank what I gave him. I never charged him.",
-        "who": "ASTRID"
-      },
-      {
-        "say": "It felt like the only thing I could take back.",
+        "say": "Nils drank what I poured him and never paid. It felt like the only thing I could take back.",
         "who": "ASTRID"
       },
       {
@@ -2584,35 +2549,15 @@
         "who": "EK"
       },
       {
-        "say": "He said that too. Wednesday night.",
+        "say": "Wednesday night he told me somebody was skimming the round. He’d been keeping the real figures in a second book.",
         "who": "ASTRID"
       },
       {
-        "say": "He’d found something in the round that wasn’t his to find. Somebody was skimming, and he’d been writing down the real figures.",
+        "say": "He was going to take it to someone who couldn’t be bought.",
         "who": "ASTRID"
       },
       {
-        "say": "Two books. The one he carried, and the one he kept.",
-        "who": "ASTRID"
-      },
-      {
-        "say": "He was going to take it to someone he trusted. He didn’t get the chance.",
-        "who": "ASTRID"
-      },
-      {
-        "say": "Someone like me?",
-        "who": "EK"
-      },
-      {
-        "say": "Someone who couldn’t be bought. He didn’t say who.",
-        "who": "ASTRID"
-      },
-      {
-        "say": "A policeman came by on Wednesday afternoon, before any of this. Thin, careful with his hat. He wrote everything down.",
-        "who": "ASTRID"
-      },
-      {
-        "say": "He asked for Wahl by name. Then he asked for me.",
+        "say": "Wednesday afternoon, a policeman came asking for him. Thin, careful with his hat.",
         "who": "ASTRID"
       },
       {
@@ -2696,9 +2641,6 @@
       {
         "say": "I gave the copy away at noon. Now he knows exactly what he doesn’t have.",
         "who": "EK"
-      },
-      {
-        "say": "Somewhere in this city is a book worth more than a man’s life. Ek has handed over the wrong one."
       }
     ]
   },
@@ -2710,9 +2652,6 @@
       {
         "say": "The copy is in my coat. That makes me its keeper, or the next thing it kills.",
         "who": "EK"
-      },
-      {
-        "say": "Somewhere in this city is a book worth more than a man’s life. Ek is carrying the wrong one."
       }
     ]
   },
@@ -2751,6 +2690,68 @@
     "steps": [
       {
         "say": "Shirts on a line, sodden. Somebody gave up on the rain days ago."
+      }
+    ]
+  },
+  "track_stall": {
+    "steps": [
+      {
+        "say": "A handcart by the stands. A tin urn, paper cups, a hand-lettered price."
+      },
+      {
+        "choice": [
+          {
+            "label": "Coffee. 2 kr",
+            "run": [
+              "track_coffee",
+              "lyktan_broke"
+            ]
+          },
+          {
+            "label": "Nothing.",
+            "run": "lyktan_nothing"
+          }
+        ]
+      }
+    ]
+  },
+  "track_coffee": {
+    "requires": [
+      "wallet>=2"
+    ],
+    "steps": [
+      {
+        "do": {
+          "wallet": -2
+        }
+      },
+      {
+        "say": "Scalding, in a paper cup. It tastes of the urn."
+      },
+      {
+        "run": [
+          "think"
+        ]
+      }
+    ]
+  },
+  "think_track": {
+    "requires": [
+      "!clue:track_book"
+    ],
+    "steps": [
+      {
+        "say": "Initials on the page. Initials on the board.",
+        "who": "EK"
+      },
+      {
+        "say": "Wahl wasn’t keeping a diary. He was keeping a book.",
+        "who": "EK"
+      },
+      {
+        "do": {
+          "clue": "track_book"
+        }
       }
     ]
   }

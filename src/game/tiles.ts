@@ -47,4 +47,5 @@ export const OBJECT = {
   TRAP: 32,
   BICYCLE: 33,
   WASHING: 34,
+  COFFEE_STALL: 35,
 } as const;

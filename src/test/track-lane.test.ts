@@ -74,6 +74,43 @@ describe("Betongvallen", () => {
     expect(listen(e)).toContain("Steel traps");
   });
 
+  it("sells Ek a 2 kr coffee at the stall, where the page and the tote board fit together", () => {
+    const e = arrive("track", ["keptLedger"]);
+    e.state.clues = ["ledger", "wallet_gone"];
+    e.state.player = { x: 2, y: 1, facing: "up" };
+    press(e, "confirm");
+    listen(e);
+    e.state.player = { x: 8, y: 2, facing: "up" };
+    press(e, "confirm");
+    listen(e);
+    pick(e, "Coffee. 2 kr");
+    listen(e);
+    expect(e.state.wallet).toBe(338);
+    expect(e.mode).toBe("pick");
+    for (const id of ["ledger", "tote_initials"]) {
+      const target = e.state.clues.indexOf(id);
+      for (let i = 0; i < 20 && e.snapshot().pick?.cursor !== target; i++) press(e, "down");
+      press(e, "confirm");
+    }
+    const thought = listen(e);
+    expect(thought).toContain("He was keeping a book.");
+    expect(thought).not.toContain("I walked that alley too fast");
+    expect(e.state.clues).toContain("track_book");
+    expect(e.state.flags["lookCloser"]).not.toBe(true);
+    expect(e.mode).toBe("playing");
+  });
+
+  it("gives no coffee to a man with 1 kr", () => {
+    const e = arrive("track", ["keptLedger"], 1);
+    e.state.player = { x: 8, y: 2, facing: "up" };
+    press(e, "confirm");
+    listen(e);
+    pick(e, "Coffee. 2 kr");
+    expect(listen(e)).toContain("Not on what’s in my pocket.");
+    expect(e.state.wallet).toBe(1);
+    expect(e.mode).toBe("playing");
+  });
+
   it("a 20 kr bet loses by a nose to Cold Comfort, then 50 kr of his own on Midnight Sun wins 75 clear", () => {
     const e = arrive("track", ["keptLedger"]);
     approach(e);
@@ -240,7 +277,7 @@ describe("Trångsund", () => {
     const opening = listen(e);
     expect(opening).toContain("You shouldn’t be here");
     expect(opening).toContain("Five minutes.");
-    expect(opening).toContain("Four hundred.");
+    expect(opening).toContain("Four hundred for my brother’s debt.");
     expect(e.state.integrity).toBe(0);
     pick(e, "What did he find?");
     const end = listen(e);
