@@ -264,6 +264,10 @@ describe("Trångsund", () => {
     const end = listen(e);
     expect(end).toContain("The copy is in my coat.");
     expect(end).not.toContain("I gave the copy away");
+    expect(end).toContain("The Stray Dog.");
+    expect(end).not.toContain("The Company Man.");
+    expect(end).not.toContain("The Pragmatist.");
+    expect(end).toContain("They all think they know who I’m working for.");
     expect(end).toContain("Nobody counted that one.");
     expect(e.state.flags["policemanAsked"]).toBe(true);
     expect(e.state.clues).toContain("second_book");
@@ -284,6 +288,10 @@ describe("Trångsund", () => {
     expect(end).toContain("You sound like the coat.");
     expect(end).toContain("I gave the copy away at noon.");
     expect(end).not.toContain("The copy is in my coat.");
+    expect(end).toContain("The Pragmatist.");
+    expect(end).not.toContain("The Company Man.");
+    expect(end).not.toContain("The Stray Dog.");
+    expect(end).toContain("They all think they know who I’m working for.");
     expect(e.state.flags["astridOpened"]).toBe(true);
     expect(e.state.flags["policemanAsked"]).toBe(false);
     card(e, "chapter1_end");
@@ -297,5 +305,12 @@ describe("Trångsund", () => {
     expect(opening).not.toContain("Five minutes.");
     expect(opening).not.toContain("frightened me");
     expect(opening).toContain("Wahl ran the Friday round");
+    pick(e, "What did he find?");
+    const end = listen(e);
+    expect(end).toContain("The Company Man.");
+    expect(end).not.toContain("The Pragmatist.");
+    expect(end).not.toContain("The Stray Dog.");
+    expect(end).toContain("They all think they know who I’m working for.");
+    card(e, "chapter1_end");
   });
 });

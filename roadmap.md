@@ -15,6 +15,8 @@
 - [x] Lyktan's "Move on." leads into Köpmantorget.
 - [x] Scene 5, Betongvallen — Roos, the tote board, two fixed dog races, betting from the wallet or on the book.
 - [x] Scene 6, Trångsund — Astrid at dusk, the second book, end-of-chapter card.
+- [x] Chapter 1 closing appraisal — Company Man, Pragmatist or Stray Dog, then Ek’s epilogue line.
+- [ ] Sean to edit or approve the three appraisal titles.
 - [x] Reloading resumes a conversation at the same line.
 - [ ] Splash images for Köpmantorget, Betongvallen and Trångsund, and the splash screen itself — waiting on Sean's images.
 - [ ] lane_promised_afraid can never play (promise and threat are on different routes) — waiting on Sean's call.

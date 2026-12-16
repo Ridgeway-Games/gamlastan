@@ -2655,8 +2655,56 @@
       }
     ]
   },
+  "chapter_appraisal_company": {
+    "requires": [
+      "handedLedger",
+      "threatenedAstrid"
+    ],
+    "steps": [
+      {
+        "say": "The Company Man."
+      }
+    ]
+  },
+  "chapter_appraisal_pragmatist": {
+    "requires": [
+      "handedLedger",
+      "!threatenedAstrid"
+    ],
+    "steps": [
+      {
+        "say": "The Pragmatist."
+      }
+    ]
+  },
+  "chapter_appraisal_stray": {
+    "requires": [
+      "keptLedger"
+    ],
+    "steps": [
+      {
+        "say": "The Stray Dog."
+      }
+    ]
+  },
   "lane_end": {
     "steps": [
+      {
+        "runAll": [
+          "chapter_appraisal_company",
+          "chapter_appraisal_pragmatist",
+          "chapter_appraisal_stray",
+          "chapter_epilogue"
+        ]
+      }
+    ]
+  },
+  "chapter_epilogue": {
+    "steps": [
+      {
+        "say": "They all think they know who I’m working for.",
+        "who": "EK"
+      },
       {
         "say": "The lamp goes out behind him. Nobody counted that one."
       },
