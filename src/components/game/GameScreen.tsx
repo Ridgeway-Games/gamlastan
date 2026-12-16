@@ -15,7 +15,7 @@ import {
 } from "@/lib/frame";
 import copy from "@/content/ui.json";
 import frameCopy from "@/content/frames.json";
-import loadingArt from "@/content/stills/alley_motion.asset.json";
+import loadingArt from "@/content/stills/town_night.asset.json";
 import { LoadingMusic } from "@/game/loading-music";
 
 const cards = copy.cards as Record<string, { title: string; lines: string[]; prompt: string }>;
@@ -284,8 +284,8 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
           <img
             src={loadingArt.url}
             alt=""
-            width={640}
-            height={360}
+            width={1254}
+            height={1254}
             fetchPriority="high"
             draggable={false}
             onLoad={() => setArtReady(true)}
@@ -294,7 +294,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
           <div className="game-loading-caption">
             <div className="game-loading-title">{copy.title}</div>
             <div className="game-loading-chapter">{copy.chapter}</div>
-            <div className="game-loading-label" role="status">{musicUnavailable ? copy.musicUnavailable : ready ? copy.loadingReady : copy.loading}</div>
+            <div className="game-loading-label" role="status">{musicUnavailable ? copy.musicUnavailable : copy.loading}</div>
             <div className="game-loading-actions">
               <Button variant="outline" onClick={() => void toggleMusic()} disabled={musicStarting} aria-pressed={musicPlaying}>
                 {musicPlaying ? copy.stopMusic : copy.playMusic}
