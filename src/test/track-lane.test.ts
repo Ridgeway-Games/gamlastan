@@ -46,6 +46,7 @@ const arrive = (scene: "track" | "lane", flags: string[], wallet = 340) => {
   for (const f of flags) e.state.flags[f] = true;
   e.state.wallet = wallet;
   e.jumpToScene(scene);
+  if (e.mode === "splash") press(e, "confirm");
   listen(e);
   expect(e.mode).toBe("playing");
   return e;

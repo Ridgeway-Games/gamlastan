@@ -103,6 +103,29 @@ describe("bar establishing still", () => {
   });
 });
 
+describe("track establishing still", () => {
+  it("shows the supplied GIF before Betongvallen, saves it and dismisses on A", () => {
+    const e = start();
+    e.jumpToScene("track");
+    expect(e.mode).toBe("splash");
+    expect(e.snapshot().splash?.url).toBe(getStill("track_motion"));
+    expect(e.snapshot().splash?.url).toMatch(/track_motion\.gif$/);
+    const before = JSON.stringify(e.state);
+    press(e, "down");
+    expect(JSON.stringify(e.state)).toBe(before);
+    const again = start();
+    expect(again.mode).toBe("splash");
+    expect(again.snapshot().splash?.url).toBe(getStill("track_motion"));
+    press(again, "confirm");
+    expect(again.snapshot().splash).toBeNull();
+    expect(again.state.at?.id).toBe("track_intro");
+    again.jumpToScene("square");
+    again.jumpToScene("track");
+    expect(again.mode).toBe("splash");
+    expect(again.snapshot().splash?.url).toBe(getStill("track_motion"));
+  });
+});
+
 describe("square establishing still", () => {
   it("shows the supplied GIF before Köpmantorget and dismisses on A", () => {
     const e = start();
