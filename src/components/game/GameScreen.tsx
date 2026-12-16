@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { PICK_ROWS, SCREEN_HEIGHT, SCREEN_WIDTH, SHELL_PALETTE } from "@/game/config";
 import { Engine, type UiSnapshot } from "@/game/engine";
 import { getPalette } from "@/game/palette";
+import { renderTitle } from "@/game/render";
 import { TouchControls } from "./TouchControls";
 import { NotebookMenu } from "./NotebookMenu";
 import { DebugPanel } from "./DebugPanel";
@@ -15,7 +16,6 @@ import {
 } from "@/lib/frame";
 import copy from "@/content/ui.json";
 import frameCopy from "@/content/frames.json";
-import loadingArt from "@/content/stills/town_night.asset.json";
 import { LoadingMusic } from "@/game/loading-music";
 
 const cards = copy.cards as Record<string, { title: string; lines: string[]; prompt: string }>;
@@ -37,6 +37,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
   const [frame, setFrame] = useState<FramePreference>(() => defaultFramePreference());
   const [framePreview, setFramePreview] = useState<FramePreference | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const loadingCanvasRef = useRef<HTMLCanvasElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -68,7 +69,30 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
   }, [engine]);
 
   useEffect(() => {
-    // A slow or failed artwork request must never keep the game inaccessible.
+    if (!loading) return undefined;
+    const ctx = loadingCanvasRef.current?.getContext("2d");
+    if (!ctx) {
+      setArtReady(true);
+      return undefined;
+    }
+    ctx.imageSmoothingEnabled = false;
+    const palette = getPalette("night");
+    let frameRequest = 0;
+    let painted = false;
+    const draw = (time: number) => {
+      renderTitle(ctx, palette, time);
+      if (!painted) {
+        painted = true;
+        setArtReady(true);
+      }
+      frameRequest = requestAnimationFrame(draw);
+    };
+    frameRequest = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frameRequest);
+  }, [loading]);
+
+  useEffect(() => {
+    // A canvas failure must never keep the game inaccessible.
     const fallback = window.setTimeout(() => setArtReady(true), 8000);
     return () => window.clearTimeout(fallback);
   }, []);
@@ -281,15 +305,12 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
       {debug && !loading && <DebugPanel engine={engine} />}
       {loading && (
         <div className="game-loading" aria-label={copy.loadingIntro}>
-          <img
-            src={loadingArt.url}
-            alt=""
-            width={160}
-            height={144}
-            fetchPriority="high"
-            draggable={false}
-            onLoad={() => setArtReady(true)}
-            onError={() => setArtReady(true)}
+          <canvas
+            ref={loadingCanvasRef}
+            className="game-loading-art"
+            width={SCREEN_WIDTH}
+            height={SCREEN_HEIGHT}
+            aria-hidden="true"
           />
           <div className="game-loading-caption">
             <div className="game-loading-title">{copy.title}</div>
