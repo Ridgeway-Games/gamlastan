@@ -14,4 +14,10 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it("opens the game at /play with the debug option preserved", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes("/play", { debug: "1" });
+    expect(matches.at(-1)?.routeId).toBe("/play");
+    expect(matches.at(-1)?.search).toEqual({ debug: 1 });
+  });
 });

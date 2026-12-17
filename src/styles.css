@@ -74,6 +74,9 @@
 }
 
 :root {
+  --cover-background: oklch(0 0 0);
+  --cover-foreground: oklch(0.93 0.025 85);
+  --font-game: "Press Start 2P", monospace;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
@@ -166,6 +169,31 @@ html, body {
   user-select: none;
   -webkit-touch-callout: none;
 }
+
+.cover-home {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: var(--cover-background);
+  color: var(--cover-foreground);
+  touch-action: pan-y;
+}
+.cover-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(20px, 3vh, 32px);
+  width: min(100%, 760px);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cover-entry:focus-visible { outline: 2px solid var(--cover-foreground); outline-offset: 8px; }
+.cover-art { display: block; width: min(100%, 760px, max(160px, calc(100svh - 160px))); height: auto; }
+.cover-tagline { margin: 0; max-width: 680px; text-align: center; font-family: var(--font-game); font-size: clamp(10px, 1.2vw, 14px); line-height: 2; text-wrap: balance; }
 
 .game-root {
   --frame-button: var(--pal-shadow);

@@ -1,24 +1,34 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { GameScreen } from "@/components/game/GameScreen";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import cover from "@/content/covers/gamla-stan-cover.png.asset.json";
+import copy from "@/content/ui.json";
 
-function Game() {
-  const { debug } = Route.useSearch();
-  return <GameScreen debug={debug === 1} />;
+function Home() {
+  return (
+    <main className="cover-home">
+      <Link to="/play" className="cover-entry" aria-label={copy.openGame}>
+        <img className="cover-art" src={cover.url} alt={copy.coverAlt} width={1254} height={1254} fetchPriority="high" draggable={false} />
+        <p className="cover-tagline">{copy.tagline}</p>
+      </Link>
+    </main>
+  );
 }
 
 export const Route = createFileRoute("/")({
-  // ?debug=1 shows the debug panel.
+  // Preserve existing debug bookmarks while the home page becomes the cover.
   validateSearch: (search: Record<string, unknown>): { debug?: 1 } =>
     search["debug"] === 1 || search["debug"] === "1" ? { debug: 1 } : {},
+  beforeLoad: ({ search }) => {
+    if (search.debug === 1) throw redirect({ to: "/play", search: { debug: 1 } });
+  },
   head: () => ({
     meta: [
-      { title: "Gamla Stan — Chapter 1" },
-      { name: "description", content: "A retro pixel-art noir detective game set in Stockholm's old town." },
-      { property: "og:title", content: "Gamla Stan — Chapter 1" },
-      { property: "og:description", content: "A retro pixel-art noir detective game set in Stockholm's old town." },
+      { title: copy.title },
+      { name: "description", content: copy.tagline },
+      { property: "og:title", content: copy.title },
+      { property: "og:description", content: copy.tagline },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Game,
+  component: Home,
 });
