@@ -1,4 +1,5 @@
 # Gamla Stan, Chapter 1
+- [x] Scene names at the top of each opening splash; transitions say “Next: [scene title]”.
 - [x] Optional code-driven music from Sean’s melody on the initial loading screen only; Continue stops it before play.
 - [x] Loading screen removed; the melody now plays from a music button on the title screen and stops when the game starts.
 - [x] Scene 1, the alley: night look, rain, lamplight, choices, notebook, wallet, debug panel, saving.

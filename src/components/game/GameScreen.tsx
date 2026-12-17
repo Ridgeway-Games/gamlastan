@@ -196,6 +196,7 @@ export function GameScreen({ debug = false }: { debug?: boolean }) {
                 {ui.scene === "splash" && ui.splash && (
                   <div className="splash-screen">
                     <img src={ui.splash.url} alt={ui.splash.title} width={SCREEN_WIDTH} height={SCREEN_HEIGHT} fetchPriority="high" draggable={false} />
+                    <h2 className="splash-title">{ui.splash.title}</h2>
                     <div className="splash-prompt">{copy.splashPrompt}</div>
                   </div>
                 )}

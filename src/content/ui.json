@@ -27,7 +27,7 @@
     "alley_end": {
       "title": "End of scene 1",
       "lines": [
-        "Ek’s flat comes next."
+        "Next: Ek’s flat"
       ],
       "prompt": "Press A to continue",
       "next": "flat"
@@ -35,7 +35,7 @@
     "flat_end": {
       "title": "End of scene 2",
       "lines": [
-        "Lyktan comes next."
+        "Next: Källaren Lyktan"
       ],
       "prompt": "Press A to continue",
       "next": "lyktan"
@@ -43,7 +43,7 @@
     "lyktan_end": {
       "title": "End of scene 3",
       "lines": [
-        "Köpmantorget comes next."
+        "Next: Köpmantorget"
       ],
       "prompt": "Press A to continue",
       "next": "square"
@@ -51,7 +51,7 @@
     "square_end": {
       "title": "End of scene 4",
       "lines": [
-        "Betongvallen comes next."
+        "Next: Betongvallen"
       ],
       "prompt": "Press A to continue",
       "next": "track"
@@ -59,7 +59,7 @@
     "track_end": {
       "title": "End of scene 5",
       "lines": [
-        "Trångsund comes next."
+        "Next: Trångsund"
       ],
       "prompt": "Press A to continue",
       "next": "lane"
