@@ -15,14 +15,20 @@ import {
 beforeEach(() => localStorage.clear());
 
 describe("case colours", () => {
-  it("offers Default, Classic and Custom under the Choose Case Colour label", () => {
-    expect(frameContent.options.map((option) => option.id)).toEqual(["default", "classic", "custom"]);
-    expect(frameContent.title).toBe("Choose Case Colour");
-    expect(defaultFramePreference().theme).toBe("default");
+  it("starts with Classic when no case preference is saved", () => {
+    expect(loadFramePreference().theme).toBe("classic");
+    expect(defaultFramePreference().theme).toBe("classic");
+    expect(getFrameVariables(defaultFramePreference())["--frame-body"]).toBe(paletteData.frameColours.putty);
   });
 
-  it("keeps Default free of casing overrides and canvas palettes at 16 roles", () => {
-    expect(getFrameVariables(defaultFramePreference())).toEqual({});
+  it("offers Classic, Midnight and Custom under the Choose Case Colour label", () => {
+    expect(frameContent.options.map((option) => option.id)).toEqual(["classic", "default", "custom"]);
+    expect(frameContent.options.map((option) => option.label)).toEqual(["Classic", "Midnight", "Custom"]);
+    expect(frameContent.title).toBe("Choose Case Colour");
+  });
+
+  it("keeps Midnight free of casing overrides and canvas palettes at 16 roles", () => {
+    expect(getFrameVariables({ ...defaultFramePreference(), theme: "default" })).toEqual({});
     expect(PALETTE_NAMES).toEqual(["day", "dusk", "interior", "night", "dawn"]);
     expect(Object.keys(getPalette("night"))).toEqual(Object.keys(getPalette("day")));
     expect(Object.keys(getPalette("dawn"))).toEqual(Object.keys(getPalette("day")));
@@ -35,6 +41,19 @@ describe("case colours", () => {
     expect(loadFramePreference()).toEqual(preference);
     expect(getFrameVariables(preference)["--frame-body"]).toBe(paletteData.frameColours.putty);
     expect(getFrameVariables(preference)["--frame-accent"]).toBe(paletteData.frameColours.burgundy);
+  });
+
+  it("preserves an existing dark case choice as Midnight", () => {
+    const preference = { ...defaultFramePreference(), theme: "default" as const };
+    saveFramePreference(preference);
+    expect(loadFramePreference()).toEqual(preference);
+    expect(getFrameVariables(loadFramePreference())).toEqual({});
+  });
+
+  it("resets an applied Midnight choice to Classic", () => {
+    saveFramePreference({ ...defaultFramePreference(), theme: "default" });
+    saveFramePreference(defaultFramePreference());
+    expect(loadFramePreference().theme).toBe("classic");
   });
 
   it("restores exact Custom Body, Bezel and Buttons colours", () => {
