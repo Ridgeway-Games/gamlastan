@@ -88,9 +88,13 @@ export interface MapDef {
   width: number;
   height: number;
   spawn: { x: number; y: number; facing: Direction };
+  /** A revised layout restores an old blocked position at its entrance, retaining progress. */
+  saveSpawnOnBlocked?: boolean;
   ground: number[][];
   objects: number[][];
   collision: number[][];
+  /** Non-solid architectural details drawn in front of the people beneath them. */
+  overheads?: { x: number; y: number; w: number; kind: "arch" | "washing" }[];
   actors: ActorDef[];
   props: PropDef[];
   lights: LightDef[];

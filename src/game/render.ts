@@ -127,6 +127,36 @@ function drawSign(ctx: Ctx, pal: Palette, px: number, py: number, id: string) {
 }
 
 function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, tx: number, ty: number) {
+  if (id === OBJECT.ROOF_CAP) {
+    rect(ctx, pal, "ink", px, py, T, T);
+    // Sloping tiles above a projecting cornice, not a flat wall strip.
+    for (let y = 2; y < 12; y += 3) {
+      rect(ctx, pal, "shadow", px, py + y, T, 1);
+      for (let x = (y % 2) * 4; x < T; x += 8)
+        rect(ctx, pal, "grass_mid", px + x, py + y, 1, 3);
+    }
+    rect(ctx, pal, "stone", px, py + 12, T, 1);
+    rect(ctx, pal, "shadow", px, py + 13, T, 2);
+    return;
+  }
+  if (id === OBJECT.UPPER_WALL || id === OBJECT.UPPER_WINDOW) {
+    rect(ctx, pal, "shadow", px, py, T, T);
+    rect(ctx, pal, "grass_mid", px + 1, py + 1, T - 2, T - 3);
+    rect(ctx, pal, "stone", px, py + 14, T, 1);
+    rect(ctx, pal, "ink", px, py + 15, T, 1);
+    if (id === OBJECT.UPPER_WINDOW) {
+      rect(ctx, pal, "ink", px + 4, py + 2, 8, 11);
+      rect(ctx, pal, "water_dark", px + 5, py + 3, 6, 8);
+      rect(ctx, pal, "stone", px + 5, py + 3, 1, 8);
+      rect(ctx, pal, "shadow", px + 7, py + 3, 1, 8);
+      rect(ctx, pal, "shadow", px + 5, py + 7, 6, 1);
+      rect(ctx, pal, "chalk", px + 3, py + 12, 10, 1);
+    } else {
+      rect(ctx, pal, "shadow", px + 3 + tx % 4, py + 5, 1, 4);
+      rect(ctx, pal, "shadow", px + 4 + tx % 4, py + 8, 3, 1);
+    }
+    return;
+  }
   if (id === OBJECT.PLASTER) {
     drawPlaster(ctx, pal, px, py);
     return;
@@ -647,6 +677,28 @@ export function renderWorld(ctx: Ctx, v: RenderView) {
   for (const g of v.glints) drawGlint(ctx, pal, g, camX, camY, v.time);
   for (const a of [...v.actors].sort((a, b) => a.py - b.py))
     drawCharacter(ctx, pal, a.px - camX, a.py - camY, a.facing, a.sprite, a.stepping);
+  for (const o of map.overheads ?? []) {
+    const x = o.x * T - camX, y = o.y * T - camY, width = o.w * T;
+    if (o.kind === "arch") {
+      // A shallow stone bridge: the opening remains fully walkable underneath.
+      rect(ctx, pal, "ink", x, y, width, 8);
+      rect(ctx, pal, "shadow", x, y, width, 5);
+      rect(ctx, pal, "stone", x, y, width, 1);
+      for (let i = 8; i < width; i += 12) rect(ctx, pal, "ink", x + i, y + 1, 1, 4);
+      rect(ctx, pal, "shadow", x, y + 5, 5, 5);
+      rect(ctx, pal, "shadow", x + width - 5, y + 5, 5, 5);
+    } else {
+      for (let i = 0; i < width; i++) {
+        const sag = Math.round(Math.sin(i / width * Math.PI) * 3);
+        rect(ctx, pal, "stone", x + i, y + sag, 1, 1);
+      }
+      for (let i = 10; i < width - 8; i += 16) {
+        rect(ctx, pal, "shadow", x + i + 1, y + 4, 8, 10);
+        rect(ctx, pal, "stone", x + i, y + 3, 7, 8);
+        rect(ctx, pal, "chalk", x + i, y + 3, 1, 7);
+      }
+    }
+  }
   if (map.rain) drawRain(ctx, pal, v.time);
   drawFade(ctx, pal, v.fade);
 }

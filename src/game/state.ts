@@ -71,7 +71,11 @@ export function load(): GameState | null {
     if (!parsed.success) return null;
     const state = parsed.data;
     if (!hasMap(state.mapId)) return null;
-    if (isSolid(getMap(state.mapId), state.player.x, state.player.y, state)) return null;
+    const map = getMap(state.mapId);
+    if (isSolid(map, state.player.x, state.player.y, state)) {
+      if (!map.saveSpawnOnBlocked || state.player.x < 0 || state.player.y < 0 || state.player.x >= map.width || state.player.y >= map.height) return null;
+      state.player = { ...map.spawn };
+    }
     if (state.card !== null && !(state.card in ui.cards)) return null;
     if (state.at && state.at.i >= (getScript(state.at.id)?.steps.length ?? 0)) state.at = null;
     return state;

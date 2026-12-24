@@ -48,4 +48,7 @@ export const OBJECT = {
   BICYCLE: 33,
   WASHING: 34,
   COFFEE_STALL: 35,
+  UPPER_WALL: 36,
+  UPPER_WINDOW: 37,
+  ROOF_CAP: 38,
 } as const;

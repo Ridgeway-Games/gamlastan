@@ -1,4 +1,5 @@
 # Gamla Stan, Chapter 1
+- [x] Trial three-quarter alley: taller façades, doglegs and overhead details; south exit and discovery access verified on desktop and phone.
 - [x] Cover-only home page on black with Sean’s pixel-font tagline; click opens the browser game.
 - [x] Scene names at the top of each opening splash; transitions say “Next: [scene title]”.
 - [x] Optional code-driven music from Sean’s melody on the initial loading screen only; Continue stops it before play.
